@@ -1,5 +1,5 @@
 /** Public download for the offline desktop build. */
-export const WINDOWS_INSTALLER_VERSION = '2.0.11';
+export const WINDOWS_INSTALLER_VERSION = '2.0.12';
 
 /**
  * Stable URL: every desktop release uploads the installer under this alias, so
