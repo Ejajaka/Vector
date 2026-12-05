@@ -11,7 +11,6 @@ interface AuthContextValue {
   loading: boolean;
   passwordRecovery: boolean;
   localMode: boolean;
-  guestMode: boolean;
   configured: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithProvider: (provider: OAuthProvider) => Promise<void>;
@@ -19,29 +18,9 @@ interface AuthContextValue {
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  enterGuestMode: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-const GUEST_KEY = 'vector_guest_mode_v1';
-
-function readGuestMode(): boolean {
-  try {
-    return localStorage.getItem(GUEST_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function writeGuestMode(value: boolean): void {
-  try {
-    if (value) localStorage.setItem(GUEST_KEY, '1');
-    else localStorage.removeItem(GUEST_KEY);
-  } catch {
-    // Storage is best effort.
-  }
-}
 
 function authError(error: { message?: string } | null): never {
   throw new Error(error?.message || 'Authentication failed.');
@@ -52,17 +31,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(!!supabase);
   const [passwordRecovery, setPasswordRecovery] = useState(false);
-  const [guestMode, setGuestMode] = useState(readGuestMode);
-
-  const enterGuestMode = useCallback(() => {
-    writeGuestMode(true);
-    setGuestMode(true);
-  }, []);
-
-  const leaveGuestMode = useCallback(() => {
-    writeGuestMode(false);
-    setGuestMode(false);
-  }, []);
 
   useEffect(() => {
     if (!supabase) {
@@ -74,21 +42,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!active) return;
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      if (data.session?.user) leaveGuestMode();
       setLoading(false);
     });
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       setSession(next);
       setUser(next?.user ?? null);
-      if (next?.user) leaveGuestMode();
       setLoading(false);
     });
     return () => {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, [leaveGuestMode]);
+  }, []);
 
   // A plan is only real when the billing table confirms it, unless the
   // signed-in email is an owner/testing account on the comp list.
@@ -101,8 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!supabase) throw new Error('Connect Supabase to enable accounts.');
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) authError(error);
-    leaveGuestMode();
-  }, [leaveGuestMode]);
+  }, []);
 
   const signInWithProvider = useCallback(async (provider: OAuthProvider) => {
     if (!supabase) throw new Error('Connect Supabase to enable accounts.');
@@ -150,11 +115,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signOut = useCallback(async () => {
-    leaveGuestMode();
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
     if (error) authError(error);
-  }, [leaveGuestMode]);
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -162,8 +126,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       session,
       loading,
       passwordRecovery,
-      localMode: !isSupabaseConfigured || guestMode,
-      guestMode,
+      localMode: !isSupabaseConfigured,
       configured: isSupabaseConfigured,
       signIn,
       signInWithProvider,
@@ -171,21 +134,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       resetPassword,
       updatePassword,
       signOut,
-      enterGuestMode,
     }),
     [
       user,
       session,
       loading,
       passwordRecovery,
-      guestMode,
       signIn,
       signInWithProvider,
       signUp,
       resetPassword,
       updatePassword,
       signOut,
-      enterGuestMode,
     ]
   );
 

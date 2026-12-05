@@ -112,7 +112,7 @@ function writeStored(key: string, value: unknown): void {
 }
 
 function AppShell() {
-  const { configured, loading, user, passwordRecovery, guestMode, enterGuestMode } = useAuth();
+  const { configured, loading, user, passwordRecovery } = useAuth();
   const isDesktop = !!((window as unknown as { vectorDesktop?: { isDesktop?: boolean } }).vectorDesktop?.isDesktop);
   const { projects, currentProject, selectProject, createProject, loading: projectLoading } = useProject();
   const openPricing = useCallback(() => setPricingOpen(true), []);
@@ -333,11 +333,11 @@ function AppShell() {
   // The assistant reserves horizontal space instead of covering the page.
   const assistantInset = assistantOpen && wideViewport ? 420 : 0;
 
-  const publicMode = configured && !user && !guestMode;
+  const publicMode = configured && !user;
   // Without Supabase the app runs as a local workspace, which is a valid
   // signed-in state - otherwise local users could never reach the dashboard.
   // The desktop shell also allows an explicit offline guest workspace.
-  const localWorkspace = !configured || guestMode;
+  const localWorkspace = !configured;
   const signedIn = !!user || localWorkspace;
   // Marketing chrome is a property of the page, not of the session. Learn is
   // deliberately not in this list: it lives inside the workspace shell so the
@@ -365,9 +365,6 @@ function AppShell() {
       try {
         const saved = sessionStorage.getItem(tabSessionKey(user?.id));
         if (isKnownTab(saved)) next = saved;
-        // An offline desktop guest belongs in the workspace, not on the
-        // marketing page that is shown before sign-in.
-        if (guestMode && MARKETING_TABS.includes(next)) next = 'dashboard';
       } catch {
         // ignore storage failures
       }
@@ -375,7 +372,7 @@ function AppShell() {
     if (!signedIn && !PUBLIC_TABS.includes(next)) next = 'about';
     setActiveTab(next);
     setTabHydrated(true);
-  }, [user?.id, signedIn, guestMode, openPricing]);
+  }, [user?.id, signedIn, openPricing]);
 
   // Persist the active tab for refreshes during this page session.
   useEffect(() => {
@@ -749,13 +746,12 @@ function AppShell() {
 
   // The desktop shell requires an account so the same workspace can be opened
   // on the website. Offline users can still enter a local guest workspace.
-  const desktopAuthRequired = isDesktop && configured && !guestMode && !user;
+  const desktopAuthRequired = isDesktop && configured && !user;
   if (!user && (showAuth || desktopAuthRequired)) {
     return (
       <AuthPage
         initialMode={authMode}
         onBack={showAuth ? () => setShowAuth(false) : undefined}
-        onContinueOffline={isDesktop && configured ? () => { enterGuestMode(); setActiveTab('dashboard'); setShowAuth(false); } : undefined}
       />
     );
   }
