@@ -66,8 +66,9 @@ export const WindowsDownloadDialog: React.FC<WindowsDownloadDialogProps> = ({ op
         <div className="mx-5 flex items-start gap-2 rounded-lg border border-[#2B2E3A] bg-[#0F1117] px-3 py-2.5">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A5A3FF]" />
           <p className="text-[10px] leading-relaxed text-[#A6A9B4]">
-            Signed installer. Your browser will start a 121 MB download. Windows may ask you to confirm the publisher the
-            first time you run it.
+            The installer is not code-signed yet. Your browser will start a 121 MB download. On first run,
+            Windows SmartScreen may warn you — choose <span className="text-[#D5D7DF]">More info</span> then
+            <span className="text-[#D5D7DF]"> Run anyway</span>.
           </p>
         </div>
 
