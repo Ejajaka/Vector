@@ -1,4 +1,4 @@
-import type { TemplateDefinition } from '../data/templates.ts';
+﻿import type { TemplateDefinition } from '../data/templates.ts';
 import { itemsFromTemplate, newId, type CanvasPage } from '../data/canvas.ts';
 import { applySystemToItems, getActiveDesignSystem } from './designSystems.ts';
 import {
@@ -6,6 +6,8 @@ import {
   LAYOUT_ACCENTS,
   layoutForTemplate,
   stackItems,
+  templateBackground,
+  themeLayout,
 } from '../data/templateLayouts.ts';
 
 /** Turn a template into the same canvas pages the editor would create. */
@@ -17,9 +19,13 @@ export function pagesFromTemplate(template: TemplateDefinition): CanvasPage[] {
       {
         id: newId(),
         name: 'Page 1',
-        items: stackItems(template.blocks, frame.width, frame.height, LAYOUT_ACCENTS[template.id]),
+        items: themeLayout(
+          template.id,
+          stackItems(template.blocks, frame.width, frame.height, LAYOUT_ACCENTS[template.id]),
+        ),
         width: frame.width,
         height: frame.height,
+        background: templateBackground(template.id),
       },
     ];
   }
@@ -27,12 +33,14 @@ export function pagesFromTemplate(template: TemplateDefinition): CanvasPage[] {
   const first: CanvasPage = {
     id: newId(),
     name: 'Page 1',
-    items: layoutForTemplate(template.id) ?? itemsFromTemplate(template),
+    items: layoutForTemplate(template.id) ?? themeLayout(template.id, itemsFromTemplate(template)),
+    background: templateBackground(template.id),
   };
   const extras: CanvasPage[] = (template.pages || []).map((page) => ({
     id: newId(),
     name: page.name,
-    items: itemsFromTemplate({ ...template, blocks: page.blocks, pages: undefined }),
+    items: themeLayout(template.id, itemsFromTemplate({ ...template, blocks: page.blocks, pages: undefined })),
+    background: templateBackground(template.id),
   }));
   return [first, ...extras];
 }
@@ -78,3 +86,4 @@ export function saveProjectSetup(projectId: string, setup: Record<string, unknow
     // ignore
   }
 }
+

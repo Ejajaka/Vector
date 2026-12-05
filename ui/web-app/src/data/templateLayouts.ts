@@ -419,12 +419,113 @@ const LAYOUTS: Record<string, CanvasItem[]> = {
 
 };
 
+
+const TEMPLATE_BACKGROUNDS: Record<string, string> = {
+  'saas-dashboard': '#DCE9E2',
+  'commerce-product': '#FBE3D2',
+  'auth-suite': '#DDE9F7',
+  'pricing-page': '#F5EAD3',
+  'landing-hero': '#E7DDF7',
+  'admin-table': '#E1E9EE',
+  'chat-interface': '#DDF0E7',
+  'mobile-feed': '#F8E8D5',
+  'settings-panel': '#F0E9D8',
+  'portfolio-grid': '#F6EDDD',
+  'booking-flow': '#E3E8F7',
+  'crm-contacts': '#DFEAF2',
+  'kanban-board': '#E4EEDF',
+  'calendar-scheduler': '#EAE3F7',
+  'help-center': '#DFEBF6',
+  'blog-editorial': '#F8ECDD',
+  'invoice-receipt': '#F3EEE3',
+  'waitlist-page': '#F3E2F7',
+  'file-manager': '#E2EAF2',
+  'team-directory': '#E2EAF3',
+  'inventory-manager': '#E2F0E8',
+  'analytics-report': '#E2E6F8',
+  'admin-console': '#E2EAF3',
+  'mobile-checkout': '#FBE8D9',
+  'team-activity': '#EAE3F8',
+  'customer-portal': '#DFEDF7',
+};
+
+const TEMPLATE_ACCENTS: Record<string, string> = {
+  'saas-dashboard': '#DCE9E2',
+  'commerce-product': '#FBE3D2',
+  'auth-suite': '#DDE9F7',
+  'pricing-page': '#F5EAD3',
+  'landing-hero': '#E7DDF7',
+  'admin-table': '#E1E9EE',
+  'chat-interface': '#DDF0E7',
+  'mobile-feed': '#F8E8D5',
+  'settings-panel': '#F0E9D8',
+  'portfolio-grid': '#F6EDDD',
+  'booking-flow': '#E3E8F7',
+  'crm-contacts': '#DFEAF2',
+  'kanban-board': '#E4EEDF',
+  'calendar-scheduler': '#EAE3F7',
+  'help-center': '#DFEBF6',
+  'blog-editorial': '#F8ECDD',
+  'invoice-receipt': '#F3EEE3',
+  'waitlist-page': '#F3E2F7',
+  'file-manager': '#E2EAF2',
+  'team-directory': '#E2EAF3',
+  'inventory-manager': '#E2F0E8',
+  'analytics-report': '#E2E6F8',
+  'admin-console': '#E2EAF3',
+  'mobile-checkout': '#FBE8D9',
+  'team-activity': '#EAE3F8',
+  'customer-portal': '#DFEDF7',
+};
+
+const DARK_NAV = new Set([
+  'saas-dashboard', 'admin-table', 'settings-panel', 'analytics-report',
+  'admin-console', 'crm-contacts', 'file-manager', 'inventory-manager',
+  'team-activity', 'team-directory', 'calendar-scheduler', 'kanban-board',
+]);
+
+const KPI_LABEL = /revenue|churn|signups|mrr|sku|value|stock|total|subtotal|tax|kpi|metric|churn|active|shipped/i;
+const SIDEBAR_LABEL = /workspace|admin|filters|folders|navigation/i;
+
+/** Apply the template palette to its hand-composed layout. */
+export function themeLayout(id: string, items: CanvasItem[]): CanvasItem[] {
+  const accent = TEMPLATE_ACCENTS[id] || VIOLET;
+  return items.map((item) => {
+    const next: CanvasItem = { ...item };
+    if (next.type === 'navbar') {
+      next.variant = DARK_NAV.has(id) ? 'nav-dark' : 'nav-light';
+      next.color = accent;
+    }
+    if (next.type === 'card') {
+      if (SIDEBAR_LABEL.test(next.label)) {
+        next.variant = 'card-gradient';
+        next.fill = '#111827';
+      } else if (KPI_LABEL.test(next.label)) {
+        next.fill = `${accent}40`;
+        next.color = accent;
+      } else if (!next.fill) {
+        next.fill = `${accent}0D`;
+      }
+    }
+    if (next.type === 'chart') next.color = accent;
+    if (next.type === 'button' && !next.color) next.color = accent;
+    if (next.type === 'badge' && !next.color) next.color = accent;
+    if ((next.type === 'image' || next.type === 'avatar') && !next.color) next.color = accent;
+    return next;
+  });
+}
+
+export const templateBackground = (id: string): string => TEMPLATE_BACKGROUNDS[id] || '#F4F5F7';
+
 /** Returns the composed layout for a template, or null when there is none. */
 export function layoutForTemplate(id: string): CanvasItem[] | null {
   const layout = LAYOUTS[id];
   if (!layout) return null;
   // Clone so an editing session never mutates the shared definition.
-  return layout.map((item) => ({ ...item, id: `el_${Math.random().toString(36).slice(2, 9)}` }));
+  return themeLayout(
+    id,
+    layout.map((item) => ({ ...item, id: `el_${Math.random().toString(36).slice(2, 9)}` })),
+  );
 }
 
 export const HAS_LAYOUT = (id: string): boolean => !!LAYOUTS[id];
@@ -554,4 +655,7 @@ export function stackItems(
 
   return items.filter((item) => item.y + item.h <= height + 80);
 }
+
+
+
 

@@ -80,7 +80,7 @@ import { CategoryCover } from '../components/editor/CategoryCover.tsx';
 import { SpotlightHost } from '../components/onboarding/SpotlightHost.tsx';
 import type { TemplateDefinition } from '../data/templates.ts';
 import { pageFromVariant } from '../data/projectTypes.ts';
-import { layoutForTemplate, DEVICE_FRAMES, LAYOUT_ACCENTS, stackItems } from '../data/templateLayouts.ts';
+import { layoutForTemplate, DEVICE_FRAMES, LAYOUT_ACCENTS, stackItems, templateBackground, themeLayout } from '../data/templateLayouts.ts';
 import { notificationService } from '../services/notifications.ts';
 import { setAdvisorContext } from '../services/aiAdvisor.ts';
 import { addAsset } from '../services/library.ts';
@@ -4513,4 +4513,5 @@ export const EditorPage: React.FC<EditorPageProps> = ({
     </div>
   );
 };
+
 
