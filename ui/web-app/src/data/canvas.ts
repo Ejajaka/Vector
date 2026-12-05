@@ -1,4 +1,4 @@
-import type { TemplateDefinition } from './templates.ts';
+﻿import type { TemplateDefinition } from './templates.ts';
 import { TYPE_TO_VARIANT, VARIANT_TEXT_FIELDS, variantById } from './styles.ts';
 
 export type CanvasItemType =
@@ -100,7 +100,7 @@ export interface CanvasItem {
   action?: string;
   /** Interaction comments captured from the inspector and carried into the prompt. */
   notes?: string[];
-  /** Secondary editable copy inside a composite component (value, CTA, links…). */
+  /** Secondary editable copy inside a composite component (value, CTA, linksâ€¦). */
   texts?: Record<string, string>;
   /** Uploaded or pasted image as a data URL. */
   src?: string;
@@ -135,7 +135,7 @@ export interface CanvasPage {
   items: CanvasItem[];
   /** Page background. Defaults to white when unset. */
   background?: string;
-  /** Frame size. Defaults to 1200×800 when unset. */
+  /** Frame size. Defaults to 1200Ã—800 when unset. */
   width?: number;
   height?: number;
   /** Transition used when a prototype link lands on this page. */
@@ -329,43 +329,43 @@ export function itemsFromTemplate(template: TemplateDefinition): CanvasItem[] {
 }
 
 export function emptyCanvas(): CanvasItem[] {
-  // A blank template opens a genuinely blank page — no seeded elements.
+  // A blank template opens a genuinely blank page â€” no seeded elements.
   return [];
 }
 
 const TYPE_PROMPT: Record<CanvasItemType, (item: CanvasItem) => string> = {
   navbar: (i) =>
-    `Top navigation bar spanning the full width at the top (${Math.round(i.w)}×${Math.round(i.h)}px). Brand mark on the left, primary links, and a sign-in action on the right.`,
+    `Top navigation bar spanning the full width at the top (${Math.round(i.w)}Ã—${Math.round(i.h)}px). Brand mark on the left, primary links, and a sign-in action on the right.`,
   heading: (i) =>
-    `Section heading reading “${i.label}” at ${Math.round(i.x)},${Math.round(i.y)} (${Math.round(i.w)}px wide). Large, tight tracking, high contrast.`,
+    `Section heading reading â€œ${i.label}â€ at ${Math.round(i.x)},${Math.round(i.y)} (${Math.round(i.w)}px wide). Large, tight tracking, high contrast.`,
   text: (i) =>
     `Supporting paragraph at ${Math.round(i.x)},${Math.round(i.y)}, maximum ${Math.round(i.w)}px wide, comfortable line height and muted colour.`,
   button: (i) =>
-    `Button labelled “${i.label}” at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}×${Math.round(i.h)}px, background ${i.color || '#7C5CFF'}, white text, rounded 10px. Action: ${i.action || 'performs the primary task on this screen'}.`,
+    `Button labelled â€œ${i.label}â€ at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}Ã—${Math.round(i.h)}px, background ${i.color || '#7C5CFF'}, white text, rounded 10px. Action: ${i.action || 'performs the primary task on this screen'}.`,
   input: (i) =>
-    `Form field for “${i.label}” at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}×${Math.round(i.h)}px, with a visible label above, placeholder, focus ring and inline validation.`,
+    `Form field for â€œ${i.label}â€ at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}Ã—${Math.round(i.h)}px, with a visible label above, placeholder, focus ring and inline validation.`,
   card: (i) =>
-    `Card at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}×${Math.round(i.h)}px, titled “${i.label}”, subtle border, 12px radius, 16px padding.`,
+    `Card at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}Ã—${Math.round(i.h)}px, titled â€œ${i.label}â€, subtle border, 12px radius, 16px padding.`,
   image: (i) =>
-    `Image block “${i.label}” at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}×${Math.round(i.h)}px, rounded corners, object-fit cover, descriptive alt text.`,
+    `Image block â€œ${i.label}â€ at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}Ã—${Math.round(i.h)}px, rounded corners, object-fit cover, descriptive alt text.`,
   chart: (i) =>
-    `Chart at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}×${Math.round(i.h)}px showing the primary trend, labelled axes and a legend.`,
+    `Chart at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}Ã—${Math.round(i.h)}px showing the primary trend, labelled axes and a legend.`,
   table: (i) =>
-    `Data table at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}×${Math.round(i.h)}px with sticky header, sortable columns, row selection and empty state.`,
+    `Data table at ${Math.round(i.x)},${Math.round(i.y)}, ${Math.round(i.w)}Ã—${Math.round(i.h)}px with sticky header, sortable columns, row selection and empty state.`,
   modal: (i) =>
-    `Modal dialog “${i.label}” centred on screen, ${Math.round(i.w)}×${Math.round(i.h)}px, with title, body and two actions (cancel, confirm).`,
+    `Modal dialog â€œ${i.label}â€ centred on screen, ${Math.round(i.w)}Ã—${Math.round(i.h)}px, with title, body and two actions (cancel, confirm).`,
   avatar: (i) =>
-    `Avatar ${Math.round(i.w)}×${Math.round(i.h)}px at ${Math.round(i.x)},${Math.round(i.y)}, circular, with an accessible name.`,
+    `Avatar ${Math.round(i.w)}Ã—${Math.round(i.h)}px at ${Math.round(i.x)},${Math.round(i.y)}, circular, with an accessible name.`,
   badge: (i) =>
-    `Status badge reading “${i.label}” at ${Math.round(i.x)},${Math.round(i.y)}, small, rounded-full, high contrast.`,
+    `Status badge reading â€œ${i.label}â€ at ${Math.round(i.x)},${Math.round(i.y)}, small, rounded-full, high contrast.`,
   footer: (i) =>
-    `Footer at the bottom of the page (${Math.round(i.w)}×${Math.round(i.h)}px) with link columns, legal line and social icons.`,
+    `Footer at the bottom of the page (${Math.round(i.w)}Ã—${Math.round(i.h)}px) with link columns, legal line and social icons.`,
 };
 
 /** Build the prompt that stays in sync with the canvas. */
 export function buildPrompt(name: string, items: CanvasItem[]): string {
   if (items.length === 0) {
-    return `Build a “${name}” screen. Drop elements onto the canvas and the prompt will assemble itself here.`;
+    return `Build a â€œ${name}â€ screen. Drop elements onto the canvas and the prompt will assemble itself here.`;
   }
 
   const colors = Array.from(new Set(items.map((item) => item.color).filter(Boolean))) as string[];
@@ -379,16 +379,16 @@ export function buildPrompt(name: string, items: CanvasItem[]): string {
     .join(', ');
 
   return [
-    `Build a “${name}” screen as a responsive web application.`,
+    `Build a â€œ${name}â€ screen as a responsive web application.`,
     '',
-    `COMPOSITION — ${summary}. Layout is a 1200×800 desktop canvas, stacking to a single column below 768px.`,
+    `COMPOSITION â€” ${summary}. Layout is a 1200Ã—800 desktop canvas, stacking to a single column below 768px.`,
     '',
     'ELEMENTS',
     ...items.map((item, index) => {
       const variant = item.variant ? variantById(item.variant) : undefined;
       const describe = TYPE_PROMPT[item.type] || TYPE_PROMPT.card;
       const base = variant ? variant.prompt : describe(item);
-      return `${index + 1}. ${base[0].toUpperCase()}${base.slice(1)} — labelled “${item.label}”, at ${Math.round(item.x)},${Math.round(item.y)}, ${Math.round(item.w)}×${Math.round(item.h)}px${
+      return `${index + 1}. ${base[0].toUpperCase()}${base.slice(1)} â€” labelled â€œ${item.label}â€, at ${Math.round(item.x)},${Math.round(item.y)}, ${Math.round(item.w)}Ã—${Math.round(item.h)}px${
         item.color ? `, accent ${item.color}` : ''
       }.`;
     }),
@@ -401,7 +401,7 @@ export function buildPrompt(name: string, items: CanvasItem[]): string {
     '',
     'QUALITY BAR',
     '- Every interactive element has a visible label, hover and focus state.',
-    '- No placeholder lorem ipsum — use realistic copy.',
+    '- No placeholder lorem ipsum â€” use realistic copy.',
     '- Meets WCAG AA contrast for text and controls.',
     '- Empty, loading and error states are designed, not omitted.',
   ].join('\n');
@@ -411,23 +411,29 @@ export function buildPrompt(name: string, items: CanvasItem[]): string {
 export function buildPagesPrompt(name: string, pages: CanvasPage[]): string {
   const total = pages.reduce((count, page) => count + page.items.length, 0);
   if (!total) {
-    return `Build a “${name}” flow. Drop elements onto the canvas and the prompt will assemble itself here.`;
+    return `Build a â€œ${name}â€ flow. Drop elements onto the canvas and the prompt will assemble itself here.`;
   }
 
   const allItems = pages.flatMap((page) => page.items);
   const colours = Array.from(new Set(allItems.map((item) => item.color).filter(Boolean))) as string[];
+
+  const describeSurface = (fill: string): string => {
+    const alpha = /^#([0-9a-f]{6})([0-9a-f]{2})$/i.exec(fill);
+    if (!alpha) return `surface ${fill}`;
+    return `surface #${alpha[1]} at ${Math.round((parseInt(alpha[2], 16) / 255) * 100)}% opacity`;
+  };
 
   const describe = (item: CanvasItem): string => {
     const variant = item.variant ? variantById(item.variant) : undefined;
     const base = variant ? variant.prompt : TYPE_PROMPT[item.type]?.(item) || TYPE_PROMPT.card(item);
     const bits = [
       `${base[0].toUpperCase()}${base.slice(1)}`,
-      `labelled “${item.label}”`,
+      `labelled â€œ${item.label}â€`,
       `at ${Math.round(item.x)},${Math.round(item.y)}`,
-      `${Math.round(item.w)}×${Math.round(item.h)}px`,
+      `${Math.round(item.w)}Ã—${Math.round(item.h)}px`,
     ];
     if (item.color) bits.push(`accent ${item.color}`);
-    if (item.fill) bits.push(`surface ${item.fill}`);
+    if (item.fill) bits.push(describeSurface(item.fill));
     if (item.strokeColor) bits.push(`border ${item.strokeColor}`);
     if (item.radius != null) bits.push(`${Math.round(item.radius)}px radius`);
     if (item.fontSize) bits.push(`font size ${item.fontSize}px`);
@@ -444,7 +450,7 @@ export function buildPagesPrompt(name: string, pages: CanvasPage[]): string {
     if (extraFields.length) {
       bits.push(
         `text fields: ${extraFields
-          .map((field) => `${field.label.toLowerCase()} “${item.texts?.[field.id] ?? field.fallback}”`)
+          .map((field) => `${field.label.toLowerCase()} â€œ${item.texts?.[field.id] ?? field.fallback}â€`)
           .join(', ')}`
       );
     }
@@ -495,7 +501,7 @@ export function buildPagesPrompt(name: string, pages: CanvasPage[]): string {
       .filter((item) => item.action || item.notes?.length)
       .map((item) => {
         const parts: string[] = [`- On "${page.name}", "${item.label || item.type}" (${item.type} at ${Math.round(item.x)},${Math.round(item.y)})`];
-        if (item.action) parts.push(`click → ${item.action.replace(/[.]+$/, '')}`);
+        if (item.action) parts.push(`click â†’ ${item.action.replace(/[.]+$/, '')}`);
         if (item.notes?.length) {
           parts.push(`notes: ${item.notes.map((note) => note.trim().replace(/[.]+$/, '')).join('; ')}`);
         }
@@ -504,15 +510,15 @@ export function buildPagesPrompt(name: string, pages: CanvasPage[]): string {
   );
 
   return [
-    `Build a “${name}” product as a responsive web application with ${pages.length} page${pages.length === 1 ? '' : 's'}.`,
+    `Build a â€œ${name}â€ product as a responsive web application with ${pages.length} page${pages.length === 1 ? '' : 's'}.`,
     '',
     'PAGES',
     ...pageSections,
     '',
     'NAVIGATION',
     pages.length > 1
-      ? `Link the pages in this order: ${pages.map((page) => page.name).join(' → ')}. The active page is highlighted in the navigation.`
-      : 'Single page — the primary call to action is the only navigation target.',
+      ? `Link the pages in this order: ${pages.map((page) => page.name).join(' â†’ ')}. The active page is highlighted in the navigation.`
+      : 'Single page â€” the primary call to action is the only navigation target.',
     '',
     'INTERACTIONS',
     ...(interactions.length ? interactions : ['- No extra interactions specified.']),
@@ -534,7 +540,7 @@ export function buildPagesPrompt(name: string, pages: CanvasPage[]): string {
     '',
     'QUALITY BAR',
     '- Every interactive element has a visible label, hover and focus state.',
-    '- No placeholder lorem ipsum — use realistic copy.',
+    '- No placeholder lorem ipsum â€” use realistic copy.',
     '- Meets WCAG AA contrast for text and controls.',
     '- Empty, loading and error states are designed, not omitted.',
   ].join('\n');
@@ -550,3 +556,4 @@ export function summarize(items: CanvasItem[]): { label: string; value: string }
     { label: 'Images', value: String(imageCount) },
   ];
 }
+
