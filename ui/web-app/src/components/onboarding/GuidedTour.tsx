@@ -172,15 +172,6 @@ export const GUIDE_STEPS: GuideStep[] = [
     anchor: '[data-guide="mode-cards"]',
     placement: 'bottom',
   },
-  {
-    id: 'base44',
-    page: 'project',
-    title: 'Build it in Puter',
-    body: 'Type your email in the box (or continue with Google, Apple or GitHub) and sign in. New to Puter? Choose Sign up under the box. Then paste your prompt and build the real app.',
-    hint: 'Press Keep signed in once so Puter stays logged in after you close Vector. If the frame stays blank, use "Open in new tab" — it loads the same page.',
-    anchor: '[data-guide="base44-email"]',
-    placement: 'left',
-  },
 ];
 
 const CARD_WIDTH = 372;

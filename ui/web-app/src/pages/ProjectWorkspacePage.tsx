@@ -1752,31 +1752,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     </div>
                   </div>
                 )}
-                {base44Visible && base44Loaded && base44Guard && (
-                  <div
-                    data-base44-guard-overlay
-                    className="absolute inset-0 z-10"
-                    onPointerDown={() => hideBase44Guard()}
-                  />
-                )}
-                {base44Visible && base44Loaded && base44Guard && (
-                  <div
-                    data-base44-guard
-                    aria-hidden="true"
-                    className="absolute z-20 flex items-center justify-center gap-1.5 rounded-xl border border-[var(--v-line)] bg-[var(--v-surface)] px-2.5 py-2 shadow-[0_24px_60px_-26px_rgba(0,0,0,0.9)]"
-                    style={{ left: '3%', top: '66%', width: 'min(178px, 21%)' }}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                    }}
-                  >
-                    <Sparkles className="h-3 w-3 shrink-0 text-[var(--v-violet)]" />
-                    <p className="text-[11px] font-semibold leading-tight text-[var(--v-ink)]">Login using</p>
-                    <span className="v-guide-arrow absolute -right-3.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-[#B9A8FF]/50 bg-[#1B1730]/95 text-[#C9BCFF] shadow-[0_8px_26px_rgba(124,92,255,.55)]">
-                      <ArrowRight className="h-4 w-4" strokeWidth={2.6} />
-                    </span>
-                  </div>
-                )}
                 {base44Visible && (
                   <iframe
                     key={`${base44Key}:${base44PageUrl}`}
@@ -1789,14 +1764,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     onError={() => setBase44Loaded(true)}
                   />
                 )}
-                {/* The frame is cross-origin, so the tour points at the field
-                    area with a transparent hotspot instead of reading its DOM. */}
-                <div
-                  data-guide="base44-email"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute rounded-lg"
-                  style={{ left: '14%', right: '14%', top: '64.4%', height: '6.7%' }}
-                />
               </div>
             </div>
             {!base44Fullscreen && (
