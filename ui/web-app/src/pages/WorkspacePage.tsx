@@ -137,6 +137,10 @@ export const WorkspacePage: React.FC = () => {
   };
 
   const sendToBase44 = async () => {
+    // Open synchronously so the browser keeps this click's user gesture.
+    window.open('https://app.base44.com', '_blank', 'noopener,noreferrer');
+    setRightTab('builder');
+    setRightCollapsed(false);
     let copied = false;
     try {
       await navigator.clipboard.writeText(displayedPrompt);
@@ -144,9 +148,6 @@ export const WorkspacePage: React.FC = () => {
     } catch {
       // Clipboard may be blocked; the user can still copy from the editor.
     }
-    setRightTab('builder');
-    setRightCollapsed(false);
-    window.open('https://app.base44.com', '_blank', 'noopener,noreferrer');
     toast(
       copied
         ? 'Brief copied. Paste it into the Base44 builder, then press Build.'

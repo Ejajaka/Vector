@@ -1582,39 +1582,55 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 : 'flex flex-col rounded-lg border border-[var(--v-line)] bg-[var(--v-surface)]'
             }
           >
-            <div className="flex flex-wrap items-center gap-2 border-b border-[var(--v-line)] px-3 py-2">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#7C5CFF]/10 text-[#7C5CFF]">
-                <Rocket className="h-3.5 w-3.5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11.5px] font-semibold text-[var(--v-ink)]">Base44 builder</p>
-                <p className="text-[9px] text-[var(--v-faint)]">
-                  Sign in or sign up with email and password inside the frame. Press Keep signed in once so Base44 survives closing Vector.
-                </p>
+            <div className="space-y-2 border-b border-[var(--v-line)] px-3 py-2">
+              <div className="flex items-start gap-2">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#7C5CFF]/10 text-[#7C5CFF]">
+                  <Rocket className="h-3.5 w-3.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11.5px] font-semibold text-[var(--v-ink)]">Base44 builder</p>
+                  <p className="text-[9px] leading-relaxed text-[var(--v-faint)]">
+                    Sign in or sign up with email and password inside the frame. Press Keep signed in once so Base44 survives closing Vector.
+                  </p>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setBase44Fullscreen((value) => !value)}
-                className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
-                title={base44Fullscreen ? 'Exit full screen' : 'Expand the Base44 builder'}
-              >
-                {base44Fullscreen ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
-                {base44Fullscreen ? 'Exit full screen' : 'Full screen'}
-              </button>
-              <button
-                type="button"
-                onClick={() => void keepBase44Session()}
-                className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
-                title="Let Base44 keep you signed in after you close this site"
-              >
-                <ShieldCheck className="h-3 w-3" /> Keep signed in
-              </button>
-              <button type="button" onClick={reloadBase44} className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]">
-                <RefreshCw className="h-3 w-3" /> Reload
-              </button>
-              <a href={base44PageUrl} target="_blank" rel="noreferrer" className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]">
-                <ExternalLink className="h-3 w-3" /> Open in new tab
-              </a>
+              <div className="flex flex-wrap gap-1.5">
+                {!base44Visible && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      rememberBase44Scroll();
+                      setBase44Visible(true);
+                    }}
+                    className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
+                  >
+                    <Rocket className="h-3 w-3" /> Load builder
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setBase44Fullscreen((value) => !value)}
+                  className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
+                  title={base44Fullscreen ? 'Exit full screen' : 'Expand the Base44 builder'}
+                >
+                  {base44Fullscreen ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+                  {base44Fullscreen ? 'Exit full screen' : 'Full screen'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void keepBase44Session()}
+                  className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
+                  title="Let Base44 keep you signed in after you close this site"
+                >
+                  <ShieldCheck className="h-3 w-3" /> Keep signed in
+                </button>
+                <button type="button" onClick={reloadBase44} className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]">
+                  <RefreshCw className="h-3 w-3" /> Reload
+                </button>
+                <a href={base44PageUrl} target="_blank" rel="noreferrer" className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]">
+                  <ExternalLink className="h-3 w-3" /> Open in new tab
+                </a>
+              </div>
             </div>
 
             <div

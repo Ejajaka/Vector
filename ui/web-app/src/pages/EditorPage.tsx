@@ -1730,15 +1730,16 @@ export const EditorPage: React.FC<EditorPageProps> = ({
     }
   };
 
-  const sendToBase44 = async () => {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCopied(true);
-    } catch {
-      // ignore
-    }
-    setBase44(true);
+  const sendToBase44 = () => {
+    // Open the tab before any await so the click still counts as a gesture.
     window.open(base44OpenUrl, '_blank', 'noopener,noreferrer');
+    setBase44(true);
+    void navigator.clipboard
+      .writeText(prompt)
+      .then(() => setCopied(true))
+      .catch(() => {
+        // The builder is already open; the user can copy from the editor.
+      });
     notificationService.push({
       kind: 'deploy',
       title: 'Prompt sent to Base44',
