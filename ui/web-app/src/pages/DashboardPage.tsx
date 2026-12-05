@@ -13,7 +13,7 @@ import type { ActiveTab } from '../types/analysis.ts';
 import { useProject } from '../context/ProjectContext.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { TEMPLATES } from '../data/templates.ts';
-import { TemplateArt } from '../components/templates/TemplateArt.tsx';
+import { TemplateCanvasPreview } from '../components/templates/TemplateCanvasPreview.tsx';
 import { FeatureSpotlight } from '../components/onboarding/FeatureSpotlight.tsx';
 import {
   TRIAL_PROJECTS,
@@ -244,9 +244,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onStar
               className="group text-left"
             >
               <div
-                className="relative aspect-[4/3] overflow-hidden rounded-lg border border-[var(--v-line)] bg-[var(--v-bg)] transition-transform duration-500 group-hover:-translate-y-0.5"
+                className="relative aspect-[3/2] overflow-hidden rounded-lg border border-[var(--v-line)] bg-[var(--v-bg)] transition-transform duration-500 group-hover:-translate-y-0.5"
               >
-                <TemplateArt template={template} />
+                <TemplateCanvasPreview template={template} />
                 <span className="absolute inset-x-1.5 bottom-1.5 rounded-full bg-[#0B0E14]/75 py-1 text-center text-[9px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
                   Open in editor
                 </span>
@@ -306,4 +306,5 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onStar
     </div>
   );
 };
+
 

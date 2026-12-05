@@ -1,3 +1,4 @@
+﻿import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Crown, Layers, Lock, Search, Sparkles, X } from 'lucide-react';
 import {
@@ -7,7 +8,7 @@ import {
   type TemplateDefinition,
 } from '../data/templates.ts';
 import { isPaid, readEntitlements } from '../services/entitlements.ts';
-import { TemplateArt } from '../components/templates/TemplateArt.tsx';
+import { TemplateCanvasPreview } from '../components/templates/TemplateCanvasPreview.tsx';
 import { SpotlightHost } from '../components/onboarding/SpotlightHost.tsx';
 import {
   deletePrivate,
@@ -31,7 +32,7 @@ const Preview: React.FC<{ template: TemplateDefinition; detail?: boolean; page?:
   template,
   detail,
   page = 0,
-}) => <TemplateArt template={template} detail={detail} page={page} />;
+}) => <TemplateCanvasPreview template={template} page={page} />;
 
 export const TemplatesPage: React.FC<TemplatesPageProps> = ({
   onUseTemplate,
@@ -84,7 +85,7 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
           <p className="v-eyebrow">Template library</p>
           <h1 className="v-display mt-1 text-[26px] text-[var(--v-ink)]">Start from something real</h1>
           <p className="mt-1 max-w-[640px] text-[13px] text-[var(--v-muted)]">
-            Twenty-seven production-shaped starting points. Preview the exact attributes each one fills in before you commit.
+            Twenty-six production-shaped starting points. Preview the exact attributes each one fills in before you commit.
           </p>
         </div>
         <div className="relative w-full sm:w-[280px]">
@@ -136,7 +137,7 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
           </button>
         </div>
         <p className="mt-1 text-[11px] text-[var(--v-muted)]">
-          Your organisation's own documented formats. Only this workspace can see or open them — they never enter the public library.
+          Your organisation's own documented formats. Only this workspace can see or open them â€” they never enter the public library.
         </p>
 
         {importError && <p className="mt-2 text-[10.5px] text-[var(--v-coral)]">{importError}</p>}
@@ -203,7 +204,7 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
               onClick={() => onOpenTemplate(template)}
               className="block w-full overflow-hidden rounded-lg border border-[var(--v-line)] bg-[var(--v-surface)] text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--v-line-strong)]"
             >
-              <div className="relative aspect-[4/3]">
+              <div className="relative aspect-[3/2]">
                 <Preview template={template} />
                 {template.pro && !paid && (
                   <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#14121F]/80 text-white text-[9px] font-semibold uppercase tracking-wider">
@@ -247,7 +248,7 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
       {filtered.length === 0 && (
         <div className="v-card mx-auto max-w-lg rounded-lg p-10 text-center">
           <Sparkles className="w-6 h-6 mx-auto text-[var(--v-faint)]" />
-          <p className="mt-2 text-[13px] font-semibold text-[var(--v-ink)]">No templates match “{query}”</p>
+          <p className="mt-2 text-[13px] font-semibold text-[var(--v-ink)]">No templates match â€œ{query}â€</p>
           <button
             type="button"
             onClick={() => {
@@ -261,7 +262,7 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
         </div>
       )}
 
-      {preview && (
+      {preview && createPortal(
         <div className="fixed inset-0 z-[70] grid place-items-center p-4">
           <div className="absolute inset-0 bg-[#14121F]/55 backdrop-blur-sm" onClick={() => setPreview(null)} aria-hidden="true" />
           <div className="v-scroll relative max-h-[calc(100vh-1rem)] w-full max-w-[880px] overflow-y-auto rounded-lg border border-[var(--v-line)] bg-[var(--v-surface)] shadow-[var(--v-shadow-lg)]">
@@ -286,7 +287,7 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
                   </div>
                 )}
                 <div className="h-[130px] overflow-hidden sm:h-[220px] md:h-[300px]">
-                  <Preview template={preview} detail page={previewPage} />
+                  <Preview template={preview} page={previewPage} />
                 </div>
               </div>
 
@@ -348,8 +349,12 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
 };
+
+
+
