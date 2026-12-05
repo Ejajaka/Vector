@@ -1,9 +1,74 @@
-const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+﻿const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
 const isDev = !app.isPackaged;
 const devUrl = process.env.VECTOR_DEV_URL || 'http://localhost:3000';
+
+/**
+ * Puter signs in through a popup that posts the session back to the embedded
+ * builder with window.opener. Sending that popup to the system browser breaks
+ * the opener link, so the desktop has to open it as a child window instead.
+ */
+const AUTH_POPUP_HOSTS = [
+  /(^|\.)puter\.com$/i,
+  /(^|\.)puter\.site$/i,
+  /(^|\.)google\.com$/i,
+  /(^|\.)googleusercontent\.com$/i,
+  /(^|\.)gstatic\.com$/i,
+  /(^|\.)apple\.com$/i,
+  /(^|\.)github\.com$/i,
+  /(^|\.)githubusercontent\.com$/i,
+  /(^|\.)microsoftonline\.com$/i,
+  /(^|\.)live\.com$/i,
+  /(^|\.)microsoft\.com$/i,
+  /(^|\.)facebook\.com$/i,
+  /(^|\.)fbcdn\.net$/i,
+  /(^|\.)auth0\.com$/i,
+  /(^|\.)okta\.com$/i,
+];
+
+function isAuthPopup(url, frameName) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+  const host = parsed.hostname;
+  if (/(^|\.)puter\.com$/i.test(host)) {
+    // Only Puter's own sign-in popup belongs inside the app. Normal Puter
+    // links ("Open Puter", templates, docs) still open in the browser.
+    return /^Puter-sign-in-/i.test(frameName || '') || /^\/action\/sign-in/i.test(parsed.pathname);
+  }
+  return AUTH_POPUP_HOSTS.some((pattern) => pattern.test(host));
+}
+
+function handleWindowOpen({ url, frameName }) {
+  if (isAuthPopup(url, frameName)) {
+    return {
+      action: 'allow',
+      overrideBrowserWindowOptions: {
+        width: 620,
+        height: 760,
+        minWidth: 420,
+        minHeight: 560,
+        autoHideMenuBar: true,
+        backgroundColor: '#ffffff',
+        title: 'Sign in',
+        webPreferences: {
+          contextIsolation: true,
+          nodeIntegration: false,
+          sandbox: true,
+          spellcheck: false,
+        },
+      },
+    };
+  }
+  if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+  return { action: 'deny' };
+}
 
 /** The web build ships as an extraResource so the packaged app works offline. */
 function resolveAppEntry() {
@@ -34,11 +99,9 @@ function createWindow() {
 
   win.once('ready-to-show', () => win.show());
 
-  // External links open in the user's browser, never inside the app shell.
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
-    return { action: 'deny' };
-  });
+  // External links open in the user's browser. Puter's sign-in popup is the
+  // exception: it must stay inside the app so it can hand the session back.
+  win.webContents.setWindowOpenHandler(handleWindowOpen);
 
   win.webContents.on('will-navigate', (event, url) => {
     const target = new URL(url);
@@ -117,6 +180,22 @@ function sendNav(tab) {
   win?.webContents.send('vector:navigate', tab);
 }
 
+// Popups opened by the Puter frame (and its OAuth providers) stay in-app so
+// the auth result can be posted back through window.opener.
+app.on('web-contents-created', (_event, contents) => {
+  contents.setWindowOpenHandler(handleWindowOpen);
+});
+
+// OAuth providers reject user agents that advertise Electron.
+const uaPlatform =
+  process.platform === 'darwin'
+    ? 'Macintosh; Intel Mac OS X 10_15_7'
+    : process.platform === 'win32'
+      ? 'Windows NT 10.0; Win64; x64'
+      : 'X11; Linux x86_64';
+app.userAgentFallback =
+  `Mozilla/5.0 (${uaPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36`;
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -141,3 +220,4 @@ if (!gotLock) {
     if (process.platform !== 'darwin') app.quit();
   });
 }
+

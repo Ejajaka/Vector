@@ -1,5 +1,5 @@
 ﻿/** Public download for the offline desktop build. */
-export const WINDOWS_INSTALLER_VERSION = '2.0.13';
+export const WINDOWS_INSTALLER_VERSION = '2.0.14';
 
 /**
  * Stable URL: every desktop release uploads the installer under this alias, so
@@ -7,4 +7,5 @@ export const WINDOWS_INSTALLER_VERSION = '2.0.13';
  */
 export const WINDOWS_INSTALLER_URL =
   'https://github.com/Ejajaka/Vector/releases/latest/download/Vector-Setup-Windows.exe';
+
 
