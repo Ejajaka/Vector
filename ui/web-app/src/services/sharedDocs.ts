@@ -6,6 +6,7 @@ export interface SharedDoc {
   pages: CanvasPage[];
   ownerId?: string | null;
   projectId?: string | null;
+  updatedAt?: string;
   /** Element ids that were deliberately removed from the room. */
   deletedItems?: string[];
   /** Page ids that were deliberately removed from the room. */
@@ -108,7 +109,7 @@ export async function loadSharedDoc(room: string): Promise<SharedDoc | null> {
     const result = await Promise.race([
       supabase
         .from('shared_project_docs')
-        .select('name, pages, owner_id, project_id')
+        .select('name, pages, owner_id, project_id, updated_at')
         .eq('room', room)
         .maybeSingle(),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
@@ -123,6 +124,7 @@ export async function loadSharedDoc(room: string): Promise<SharedDoc | null> {
       pages,
       ownerId: data.owner_id || null,
       projectId: data.project_id || null,
+      updatedAt: data.updated_at || undefined,
     };
   } catch {
     return null;

@@ -481,6 +481,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   }, [documentPromptOpen]);
 
   const setup = useMemo(() => readProjectSetup(project.id), [project.id]);
+  const cloudLoadedRef = useRef(false);
   const [designSystem, setDesignSystem] = useState<DesignSystem | null>(() => getActiveDesignSystem());
 
   const loadProject = useCallback(() => {
@@ -502,28 +503,74 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   // room so the project folder reflects their latest canvas.
   useEffect(() => {
     let cancelled = false;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('share') !== '1') return;
-    void loadSharedDoc(projectRoom(project.id)).then((shared) => {
-      if (cancelled || !shared || !shared.pages.length) return;
-      const local = readJson<SavedDoc>(`vector_project_doc_${project.id}`);
-      if (local && JSON.stringify(local.pages) === JSON.stringify(shared.pages)) return;
-      const next: SavedDoc = {
-        name: shared.name || project.name,
-        pages: shared.pages,
-        updatedAt: new Date().toISOString(),
-      };
-      try {
-        localStorage.setItem(`vector_project_doc_${project.id}`, JSON.stringify(next));
-      } catch {
-        // ignore quota errors
-      }
-      setDoc(next);
-    });
+    cloudLoadedRef.current = false;
+    void loadSharedDoc(projectRoom(project.id))
+      .then((shared) => {
+        if (cancelled) return;
+        const local = readJson<SavedDoc>(`vector_project_doc_${project.id}`);
+        if (!shared || !shared.pages.length) {
+          if (local?.pages?.length) {
+            void saveSharedDoc(projectRoom(project.id), {
+              name: local.name || project.name,
+              pages: local.pages,
+              ownerId: user?.id || null,
+              projectId: project.id,
+            });
+          }
+          return;
+        }
+        if (local && JSON.stringify(local.pages) === JSON.stringify(shared.pages)) return;
+        // A device with no local copy (for example the desktop after signing in)
+        // takes the cloud copy. If both exist, the newer one wins.
+        const remoteNewer =
+          !local ||
+          !local.pages?.length ||
+          new Date(shared.updatedAt || 0).getTime() > new Date(local.updatedAt || 0).getTime();
+        if (!remoteNewer) {
+          if (local?.pages?.length) {
+            void saveSharedDoc(projectRoom(project.id), {
+              name: local.name || project.name,
+              pages: local.pages,
+              ownerId: user?.id || null,
+              projectId: project.id,
+            });
+          }
+          return;
+        }
+        const next: SavedDoc = {
+          name: shared.name || project.name,
+          pages: shared.pages,
+          updatedAt: shared.updatedAt || new Date().toISOString(),
+        };
+        try {
+          localStorage.setItem(`vector_project_doc_${project.id}`, JSON.stringify(next));
+        } catch {
+          // ignore quota errors
+        }
+        setDoc(next);
+      })
+      .finally(() => {
+        cloudLoadedRef.current = true;
+      });
     return () => {
       cancelled = true;
     };
-  }, [project.id, project.name]);
+  }, [project.id, project.name, user?.id]);
+
+  // Every project canvas is also stored in the project's cloud room so the
+  // same account sees the same content on web and desktop.
+  useEffect(() => {
+    if (!doc?.pages.length || !cloudLoadedRef.current) return;
+    const timer = window.setTimeout(() => {
+      void saveSharedDoc(projectRoom(project.id), {
+        name: doc.name || project.name,
+        pages: doc.pages,
+        ownerId: user?.id || null,
+        projectId: project.id,
+      });
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [doc, project.id, project.name, user?.id]);
 
   // A canvas created before a design system was attached keeps the house
   // violet. Reconcile it once per system version so the canvas, the prompt and
