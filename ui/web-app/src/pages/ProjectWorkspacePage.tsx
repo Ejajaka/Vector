@@ -958,10 +958,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   };
 
   /**
-   * Embedded Base44 is a third-party frame, so Chromium can isolate its
+   * Embedded Puter is a third-party frame, so Chromium can isolate its
    * cookies and storage from the first-party session. The Storage Access API
    * lets this site ask for unpartitioned access for app.base44.com after a
-   * click; the frame is then reloaded so Base44 can reuse its session.
+   * click; the frame is then reloaded so Puter can reuse its session.
    */
   const keepBase44Session = async () => {
     let origin = '';
@@ -979,8 +979,8 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       window.open(base44PageUrl, '_blank', 'noopener,noreferrer');
       notificationService.push({
         kind: 'system',
-        title: 'Opening Base44 in a new tab',
-        body: 'This browser limits embedded sessions. Sign in once in the new tab and Base44 will stay signed in there.',
+        title: 'Opening Puter in a new tab',
+        body: 'This browser limits embedded sessions. Sign in once in the new tab and Puter will stay signed in there.',
       });
       return;
     }
@@ -992,15 +992,15 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       setBase44Key((value) => value + 1);
       notificationService.push({
         kind: 'system',
-        title: 'Base44 session saved',
-        body: 'Base44 can now keep you signed in after you close Vector.',
+        title: 'Puter session saved',
+        body: 'Puter can now keep you signed in after you close Vector.',
       });
     } catch {
       window.open(base44PageUrl, '_blank', 'noopener,noreferrer');
       notificationService.push({
         kind: 'system',
-        title: 'Opening Base44 in a new tab',
-        body: 'The browser did not grant the embedded session. Sign in once in the new tab and Base44 will stay signed in there.',
+        title: 'Opening Puter in a new tab',
+        body: 'The browser did not grant the embedded session. Sign in once in the new tab and Puter will stay signed in there.',
       });
     }
   };
@@ -1024,7 +1024,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   }, [project.id]);
 
   // Returning from the canvas or prompt mode starts at the top of the project
-  // workspace, not wherever the Base44 frame happened to pull the page.
+  // workspace, not wherever the Puter frame happened to pull the page.
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       if (scrollSectionRef.current) scrollSectionRef.current.scrollTop = 0;
@@ -1038,7 +1038,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
 
   /**
    * The pointer says "Login using" the email form. The first click inside the
-   * Base44 frame is the point where the person has found that form, so the hint
+   * Puter frame is the point where the person has found that form, so the hint
    * disappears and is never shown again.
    */
   const hideBase44Guard = useCallback(() => {
@@ -1047,7 +1047,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     saveBase44GuardDismissed();
   }, []);
 
-  // The Base44 login page autofocuses its email field. A cross-origin frame
+  // The Puter login page autofocuses its email field. A cross-origin frame
   // doing that below the fold can scroll its parent, so pin the workspace back
   // to where it was before the frame loaded.
   const handleBase44Load = () => {
@@ -1074,7 +1074,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [base44Fullscreen]);
 
-  // Load Base44 only when the section is actually on screen. Its sign-in page
+  // Load Puter only when the section is actually on screen. Its sign-in page
   // autofocuses the email field, and a cross-origin frame loading below the
   // fold was pulling the project page down to it.
   useEffect(() => {
@@ -1101,7 +1101,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const applyBase44Page = () => {
     const next = base44PageDraft.trim();
     if (!/^https:\/\//i.test(next)) {
-      setBase44PageError('Enter a full https URL, for example https://app.base44.com/apps/...');
+      setBase44PageError('Enter a full https URL, for example https://builder.puter.com');
       return;
     }
     const saved = saveBase44PageUrl(project.id, next);
@@ -1573,7 +1573,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             </button>
           </div>
 
-          {/* Base44 */}
+          {/* Puter */}
           <div
             data-guide="base44"
             className={
@@ -1587,16 +1587,16 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 <Rocket className="h-3.5 w-3.5" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[11.5px] font-semibold text-[var(--v-ink)]">Base44 builder</p>
+                <p className="text-[11.5px] font-semibold text-[var(--v-ink)]">Puter builder</p>
                 <p className="text-[9px] text-[var(--v-faint)]">
-                  Sign in or sign up with email and password inside the frame. Press Keep signed in once so Base44 survives closing Vector.
+                  Sign in or sign up with email and password inside the frame. Press Keep signed in once so Puter survives closing Vector.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setBase44Fullscreen((value) => !value)}
                 className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
-                title={base44Fullscreen ? 'Exit full screen' : 'Expand the Base44 builder'}
+                title={base44Fullscreen ? 'Exit full screen' : 'Expand the Puter builder'}
               >
                 {base44Fullscreen ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
                 {base44Fullscreen ? 'Exit full screen' : 'Full screen'}
@@ -1605,7 +1605,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 type="button"
                 onClick={() => void keepBase44Session()}
                 className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
-                title="Let Base44 keep you signed in after you close this site"
+                title="Let Puter keep you signed in after you close this site"
               >
                 <ShieldCheck className="h-3 w-3" /> Keep signed in
               </button>
@@ -1633,7 +1633,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               >
                 <div className="rounded-xl border border-[var(--v-line)] bg-[var(--v-surface-2)] p-2.5">
                   <label htmlFor="base44-page-url" className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--v-muted)]">
-                    Exact Base44 page
+                    Exact Puter page
                   </label>
                   <div className="mt-1 flex gap-1">
                     <input
@@ -1649,7 +1649,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                           applyBase44Page();
                         }
                       }}
-                      placeholder="https://app.base44.com/apps/..."
+                      placeholder="https://builder.puter.com"
                       className="h-7 min-w-0 flex-1 rounded-md border border-[var(--v-line)] bg-[var(--v-surface)] px-2 text-[9.5px] text-[var(--v-ink)] outline-none focus:border-[var(--v-violet)]"
                     />
                     <button type="button" onClick={applyBase44Page} className="v-btn v-btn-ghost h-7 px-2 text-[9px]">
@@ -1657,7 +1657,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     </button>
                   </div>
                   <p className="mt-1 text-[8.5px] leading-relaxed text-[var(--v-faint)]">
-                    Copy the address from Base44. "Open in new tab" will load this exact page.
+                    Copy the address from Puter. "Open in new tab" will load this exact page.
                   </p>
                   {base44PageError && <p className="mt-1 text-[8.5px] text-[#B94D42]">{base44PageError}</p>}
                 </div>
@@ -1677,12 +1677,12 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 >
                   <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--v-violet)]">Drop a prompt version</p>
                   <p className="mt-0.5 text-[9px] leading-relaxed text-[var(--v-muted)]">
-                    Drag from Prompt versions in the folder, or pick one here. Copy it, then paste it into a new Base44 app.
+                    Drag from Prompt versions in the folder, or pick one here. Copy it, then paste it into a new Puter app.
                   </p>
                   <select
                     value={base44Version?.id || ''}
                     onChange={(event) => setBase44VersionId(event.target.value)}
-                    aria-label="Prompt source for Base44"
+                    aria-label="Prompt source for Puter"
                     className="mt-2 h-7 w-full rounded-md border border-[var(--v-line)] bg-[var(--v-surface)] px-2 text-[10px] text-[var(--v-ink)] outline-none"
                   >
                     {versions.map((version) => (
@@ -1711,10 +1711,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   className="v-btn v-btn-primary h-9 text-[11px] disabled:opacity-40"
                 >
                   {base44Copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {base44Copied ? 'Copied — paste in Base44' : 'Copy prompt for Base44'}
+                  {base44Copied ? 'Copied — paste in Puter' : 'Copy prompt for Puter'}
                 </button>
                 <p className="text-[9px] leading-relaxed text-[var(--v-faint)]">
-                  No API key needed. Base44 keeps its own sign-in; if the panel stays blank, the host is blocking embedding — use Open in new tab.
+                  No API key needed. Puter keeps its own sign-in; if the panel stays blank, the host is blocking embedding — use Open in new tab.
                 </p>
               </div>
 
@@ -1729,7 +1729,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     <div className="max-w-[260px] text-center">
                       <Rocket className="mx-auto h-5 w-5 text-[#7C5CFF]" />
                       <p className="mt-2 text-[10px] leading-relaxed text-[var(--v-muted)]">
-                        Base44 loads when you reach this section, so it can’t pull the page down while you work above.
+                        Puter loads when you reach this section, so it can’t pull the page down while you work above.
                       </p>
                       <button
                         type="button"
@@ -1739,7 +1739,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                         }}
                         className="v-btn v-btn-ghost mt-2 h-7 px-2.5 text-[9.5px]"
                       >
-                        Load Base44
+                        Load Puter
                       </button>
                     </div>
                   </div>
@@ -1748,7 +1748,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   <div className="absolute inset-0 z-10 grid place-items-center bg-[var(--v-surface-2)]">
                     <div className="text-center">
                       <Loader2 className="mx-auto h-5 w-5 animate-spin text-[#7C5CFF]" />
-                      <p className="mt-2 text-[10px] text-[var(--v-muted)]">Loading Base44…</p>
+                      <p className="mt-2 text-[10px] text-[var(--v-muted)]">Loading Puter…</p>
                     </div>
                   </div>
                 )}
@@ -1781,7 +1781,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   <iframe
                     key={`${base44Key}:${base44PageUrl}`}
                     src={base44PageUrl}
-                    title="Base44 builder"
+                    title="Puter builder"
                     loading="lazy"
                     className="h-full w-full flex-1 border-0 bg-white"
                     allow="clipboard-read; clipboard-write; storage-access"
@@ -1801,7 +1801,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             </div>
             {!base44Fullscreen && (
             <p className="px-3 pb-2 text-[8.5px] leading-relaxed text-[var(--v-faint)]">
-              Base44 keeps its own account. Embedded sessions can be cleared by browser privacy settings — press <b>Keep signed in</b> once, or use <b>Open in new tab</b>, which stays signed in.
+              Puter keeps its own account. Embedded sessions can be cleared by browser privacy settings — press <b>Keep signed in</b> once, or use <b>Open in new tab</b>, which stays signed in.
             </p>
             )}
           </div>
@@ -2012,7 +2012,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 }}
                 className="v-btn v-btn-primary h-8 px-3 text-[10.5px]"
               >
-                <Rocket className="h-3.5 w-3.5" /> Use in Base44
+                <Rocket className="h-3.5 w-3.5" /> Use in Puter
               </button>
               <button
                 type="button"

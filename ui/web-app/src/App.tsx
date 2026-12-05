@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { ActiveTab, AnalysisResult } from './types/analysis.ts';
 import { ToastProvider } from './components/ui/Toast.tsx';
 import { ThemeProvider } from './context/ThemeContext.tsx';
@@ -428,7 +428,7 @@ function AppShell() {
   }, [user]);
 
   // A brand-new account gets a hands-on walkthrough: create a project, meet
-  // every tool, try canvas and prompt mode, then open Base44.
+  // every tool, try canvas and prompt mode, then open Puter.
   const guideStorageKey = user ? `vector_guide_v1_${user.id}` : '';
 
   const finishGuide = () => {
@@ -471,7 +471,7 @@ function AppShell() {
   }, []);
 
   // Entering a project (or coming back from the canvas / prompt mode) always
-  // starts at the top of the workspace. Base44 is far down the page and was
+  // starts at the top of the workspace. Puter is far down the page and was
   // pulling the viewport down when its frame loaded.
   useEffect(() => {
     if (activeTab !== 'project') return;
@@ -576,7 +576,7 @@ function AppShell() {
       project: {
         title: currentProject?.name || 'Project workspace',
         surface: 'Project workspace',
-        summary: `The workspace for ${projectLabel}: the project folder, prompt versions, artifact pages, Base44 tools and sharing controls. The canvas editor is not open here; open the canvas to inspect elements.`,
+        summary: `The workspace for ${projectLabel}: the project folder, prompt versions, artifact pages, Puter tools and sharing controls. The canvas editor is not open here; open the canvas to inspect elements.`,
       },
       workspace: {
         title: currentProject?.name || 'Prompt workspace',

@@ -136,7 +136,7 @@ export const PrivacyPage: React.FC = () => {
                 <li><strong className="text-[var(--v-ink)]">Supabase</strong> — authentication, Postgres database and private file storage.</li>
                 <li><strong className="text-[var(--v-ink)]">Vercel</strong> — hosting, delivery and serverless functions.</li>
                 <li><strong className="text-[var(--v-ink)]">Razorpay</strong> — payment processing for paid plans.</li>
-                <li><strong className="text-[var(--v-ink)]">Base44</strong> — only when you choose to open the Base44 builder; the embedded page is governed by Base44&rsquo;s own terms.</li>
+                <li><strong className="text-[var(--v-ink)]">Puter</strong> — only when you choose to open the Puter builder; the embedded page is governed by Puter&rsquo;s own terms.</li>
                 <li><strong className="text-[var(--v-ink)]">AI providers</strong> — only if an AI-provider integration is enabled and you choose to send content for analysis.</li>
                 <li><strong className="text-[var(--v-ink)]">Google Fonts and jsDelivr</strong> — static assets used to render the interface and the local analysis helper.</li>
               </ul>

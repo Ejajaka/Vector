@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlignCenter,
   AlignLeft,
@@ -161,7 +161,7 @@ const APPS: Array<{
   icon: React.ElementType;
   url?: string;
 }> = [
-  { id: 'base44', name: 'Base44', description: 'Generate and publish the interface', icon: Rocket },
+  { id: 'base44', name: 'Puter', description: 'Generate and publish the interface', icon: Rocket },
   { id: 'figma', name: 'Figma', description: 'Import a Figma JSON export', icon: Frame },
   { id: 'v0', name: 'v0', description: 'Generate UI from a prompt', icon: Sparkles, url: 'https://v0.dev' },
   { id: 'bolt', name: 'Bolt', description: 'Full-stack app builder', icon: Zap, url: 'https://bolt.new' },
@@ -1741,8 +1741,8 @@ export const EditorPage: React.FC<EditorPageProps> = ({
     window.open(base44OpenUrl, '_blank', 'noopener,noreferrer');
     notificationService.push({
       kind: 'deploy',
-      title: 'Prompt sent to Base44',
-      body: 'Paste it into a new Base44 app to generate the live UI.',
+      title: 'Prompt sent to Puter',
+      body: 'Paste it into a new Puter app to generate the live UI.',
       action: { label: 'Open projects', tab: 'projects' },
     });
   };
@@ -4283,7 +4283,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
               className="w-full h-8 rounded-md text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1.5"
               style={{ background: '#0D99FF' }}
             >
-              <Send className="w-3 h-3" /> Send to Base44
+              <Send className="w-3 h-3" /> Send to Puter
             </button>
           </Section>
 
@@ -4461,13 +4461,13 @@ export const EditorPage: React.FC<EditorPageProps> = ({
 
       <SideBySideBuild open={buildOpen} prompt={prompt} onClose={() => setBuildOpen(false)} />
 
-      {/* Base44 drawer */}
+      {/* Puter drawer */}
       {base44 && (
         <div className="fixed inset-0 z-[80] flex">
           <div className="flex-1 bg-black/60" onClick={() => setBase44(false)} aria-hidden="true" />
           <div className="w-full max-w-[560px] bg-[#0F1011] border-l border-white/10 flex flex-col text-white">
             <div className="h-11 flex items-center justify-between px-3 border-b border-white/10">
-              <p className="text-[12px] font-semibold">Send to Base44</p>
+              <p className="text-[12px] font-semibold">Send to Puter</p>
               <button type="button" onClick={() => setBase44(false)} className="w-7 h-7 rounded grid place-items-center text-white/60 hover:bg-white/10" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
@@ -4483,10 +4483,10 @@ export const EditorPage: React.FC<EditorPageProps> = ({
               </div>
 
               <div className="rounded-lg bg-[#383838] p-3">
-                <p className="text-[11px] font-semibold mb-1">2. Open Base44 and paste</p>
-                <p className="text-[10.5px] text-white/50">Base44's own sign-in is required — Vector does not hold your credentials.</p>
+                <p className="text-[11px] font-semibold mb-1">2. Open Puter and paste</p>
+                <p className="text-[10.5px] text-white/50">Puter's own sign-in is required — Vector does not hold your credentials.</p>
                 <a href={base44OpenUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[11px] font-semibold text-white" style={{ background: '#0D99FF' }}>
-                  Open Base44 <ExternalLink className="w-3 h-3" />
+                  Open Puter <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
 
@@ -4495,17 +4495,17 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                   <span className="w-2 h-2 rounded-full bg-[#FF7A59]" />
                   <span className="w-2 h-2 rounded-full bg-[#FFC53D]" />
                   <span className="w-2 h-2 rounded-full bg-[#22D3EE]" />
-                  <span className="ml-1 text-[9.5px] text-white/35">app.base44.com</span>
+                  <span className="ml-1 text-[9.5px] text-white/35">builder.puter.com</span>
                 </div>
                 <iframe
-                  title="Base44"
+                  title="Puter"
                   src={base44OpenUrl}
                   className="w-full h-[420px] canvas-surface"
                   sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals"
                   allow="clipboard-read; clipboard-write"
                 />
               </div>
-              <p className="text-[9.5px] text-white/30">If the panel stays blank, Base44 blocks embedding. Use "Open Base44" — the prompt is already copied.</p>
+              <p className="text-[9.5px] text-white/30">If the panel stays blank, Puter blocks embedding. Use "Open Puter" — the prompt is already copied.</p>
             </div>
           </div>
         </div>

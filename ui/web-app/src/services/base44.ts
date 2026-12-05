@@ -89,13 +89,13 @@ async function request(
     });
     if (!response.ok) {
       const body = await response.text().catch(() => '');
-      throw new Error(body || `Base44 proxy failed (${response.status}).`);
+      throw new Error(body || `Puter proxy failed (${response.status}).`);
     }
     return (await response.json()) as Record<string, unknown>;
   }
 
   if (!config.token.trim()) {
-    throw new Error('Connect Base44 first — add a workspace token in the Base44 panel.');
+    throw new Error('Connect Puter first — add a workspace token in the Puter panel.');
   }
 
   const response = await fetch(`https://app.base44.com${path}`, {
@@ -116,12 +116,12 @@ async function request(
       detail = raw.slice(0, 180);
     }
     if (response.status === 401) {
-      throw new Error('Base44 rejected the workspace token (401). Check the token and its app-create permission.');
+      throw new Error('Puter rejected the workspace token (401). Check the token and its app-create permission.');
     }
     throw new Error(
       detail
-        ? `Base44 rejected the request (${response.status}): ${detail}`
-        : `Base44 rejected the request (${response.status}). If the browser blocks direct access, deploy the Base44 proxy.`
+        ? `Puter rejected the request (${response.status}): ${detail}`
+        : `Puter rejected the request (${response.status}). If the browser blocks direct access, deploy the Puter proxy.`
     );
   }
   return (await response.json()) as Record<string, unknown>;
@@ -171,7 +171,7 @@ export function saveProjectBase44(projectId: string, app: Base44App | null): voi
   }
 }
 
-export const BASE44_DEFAULT_URL = 'https://app.base44.com';
+export const BASE44_DEFAULT_URL = 'https://builder.puter.com';
 
 function base44PageKey(projectId: string): string {
   return `vector_project_base44_page_${projectId}`;
@@ -200,15 +200,16 @@ export function saveBase44GuardDismissed(): void {
   }
 }
 
-/** The exact Base44 page this project should embed and open. */
+/** The exact Puter page this project should embed and open. */
 export function readBase44PageUrl(projectId: string): string {
+  const oldBuilder = /^https:\/\/app\.base44\.com\/?$/i;
   try {
     const explicit = localStorage.getItem(base44PageKey(projectId));
-    if (explicit && /^https:\/\//i.test(explicit)) return explicit;
+    if (explicit && /^https:\/\//i.test(explicit) && !oldBuilder.test(explicit)) return explicit;
     const app = readProjectBase44(projectId);
-    if (app?.url && /^https:\/\//i.test(app.url)) return app.url;
+    if (app?.url && /^https:\/\//i.test(app.url) && !oldBuilder.test(app.url)) return app.url;
   } catch {
-    // Storage is best effort; fall back to the Base44 home page.
+    // Storage is best effort; fall back to the Puter home page.
   }
   return BASE44_DEFAULT_URL;
 }

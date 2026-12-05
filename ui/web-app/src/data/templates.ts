@@ -101,7 +101,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     tags: ['ecommerce', 'pdp', 'variants', 'cart'],
     palette: ['#F1EAE2', '#DCCDBE'],
     opensAt: 'requirements',
-    device: 'mobile',
+    device: 'desktop',
     blocks: [
       { type: 'image', label: 'Product gallery', attrs: ['left column, 60% width', 'main image + 4 thumbnails'] },
       { type: 'card', label: 'Buy panel', attrs: ['right column, sticky', 'title, price, rating'] },
@@ -131,7 +131,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     tags: ['login', 'signup', 'onboarding', 'validation'],
     palette: ['#E8EDF3', '#CBD8E6'],
     opensAt: 'requirements',
-    device: 'mobile',
+    device: 'desktop',
     blocks: [
       { type: 'card', label: 'Form card', attrs: ['centered, 420px', 'white, 12px radius'] },
       { type: 'input', label: 'Email field', attrs: ['label above', 'inline validation'] },
@@ -278,7 +278,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     tags: ['portfolio', 'grid', 'editorial', 'contact'],
     palette: ['#F5F1EA', '#E3DCCF'],
     opensAt: 'requirements',
-    device: 'tablet',
+    device: 'desktop',
     pro: true,
     blocks: [
       { type: 'card', label: 'Intro block', attrs: ['full width', 'name + positioning line'] },

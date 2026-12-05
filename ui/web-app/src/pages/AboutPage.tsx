@@ -348,7 +348,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onStartAnalysis, onOpenTem
             <p className="mt-3 max-w-[430px] text-[13.5px] leading-[1.65] text-[var(--v-muted)]">
               Drop in a nav, hero, KPI row, table, form or auth screen. Vector turns the arrangement
               into a complete six-section prompt with labels, states, interactions and design tokens
-              already filled in — ready to paste into Base44, v0, Bolt or Figma.
+              already filled in — ready to paste into Puter, v0, Bolt or Figma.
             </p>
             <ul className="mt-6 space-y-2.5">
               {[
@@ -453,7 +453,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onStartAnalysis, onOpenTem
                     ))}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1">
-                    {['Base44', 'v0', 'Bolt', 'Figma'].map((tool) => (
+                    {['Puter', 'v0', 'Bolt', 'Figma'].map((tool) => (
                       <span key={tool} className="rounded border border-[var(--v-line)] px-1.5 py-0.5 text-[8px] text-[var(--v-muted)]">
                         {tool}
                       </span>

@@ -172,7 +172,7 @@ const BuildView: React.FC<{ text: string; projectId: string }> = ({ text, projec
     <div className="flex h-full min-h-[420px] flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-semibold text-[var(--v-ink)]">Base44 builder</p>
+          <p className="text-[10.5px] font-semibold text-[var(--v-ink)]">Puter builder</p>
           <p className="text-[9px] text-[var(--v-faint)]">Sign in inside the frame, then paste the prompt into a new app.</p>
         </div>
         <button
@@ -197,14 +197,14 @@ const BuildView: React.FC<{ text: string; projectId: string }> = ({ text, projec
           <div className="absolute inset-0 z-10 grid place-items-center bg-[var(--v-surface-2)]">
             <div className="text-center">
               <RefreshCw className="mx-auto h-5 w-5 animate-spin text-[#7C5CFF]" />
-              <p className="mt-2 text-[10px] text-[var(--v-muted)]">Loading Base44…</p>
+              <p className="mt-2 text-[10px] text-[var(--v-muted)]">Loading Puter…</p>
             </div>
           </div>
         )}
         <iframe
           key={`${key}:${base44Url}`}
           src={base44Url}
-          title="Base44 builder"
+          title="Puter builder"
           className="h-full min-h-[400px] w-full flex-1 border-0 bg-white"
           allow="clipboard-read; clipboard-write"
           onLoad={() => setLoaded(true)}
@@ -212,7 +212,7 @@ const BuildView: React.FC<{ text: string; projectId: string }> = ({ text, projec
         />
       </div>
       <p className="text-[8.5px] leading-relaxed text-[var(--v-faint)]">
-        No API key is used. Base44 keeps its own sign-in. If the frame stays blank, the host is blocking embedding — use New tab.
+        No API key is used. Puter keeps its own sign-in. If the frame stays blank, the host is blocking embedding — use New tab.
       </p>
     </div>
   );
@@ -521,7 +521,7 @@ export const ProjectToolsDialog: React.FC<ProjectToolsDialogProps> = ({
     graph: 'Documents',
     review: 'Documents',
     prompt: source ? String(pagesFromPrompt(source.text).length) : '—',
-    build: 'Base44',
+    build: 'Puter',
     design: 'Tokens',
     analyser: compiled ? `risk ${compiled.risk}` : '—',
   };
@@ -575,7 +575,7 @@ export const ProjectToolsDialog: React.FC<ProjectToolsDialogProps> = ({
             {source && <span className="truncate text-[9px] text-[var(--v-faint)]">{source.detail}</span>}
             <span className="ml-auto text-[8.5px] text-[var(--v-faint)]">
               {tool === 'build'
-                ? 'Pick the prompt to copy into Base44. Nothing here edits the project.'
+                ? 'Pick the prompt to copy into Puter. Nothing here edits the project.'
                 : 'Choose the prompt to analyse. Nothing here edits the project.'}
             </span>
           </div>

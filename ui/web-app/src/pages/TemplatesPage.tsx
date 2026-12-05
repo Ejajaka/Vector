@@ -196,7 +196,7 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
         />
       </section>
 
-      <section data-spot="templates-grid" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <section data-spot="templates-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {filtered.map((template) => (
           <article key={template.id} className="group">
             <button
@@ -286,7 +286,7 @@ export const TemplatesPage: React.FC<TemplatesPageProps> = ({
                     ))}
                   </div>
                 )}
-                <div className="h-[130px] overflow-hidden sm:h-[220px] md:h-[300px]">
+                <div className="h-[130px] overflow-hidden sm:h-[220px] md:h-[340px]">
                   <Preview template={preview} page={previewPage} />
                 </div>
               </div>

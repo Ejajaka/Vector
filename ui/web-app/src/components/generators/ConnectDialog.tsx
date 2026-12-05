@@ -22,8 +22,8 @@ interface Generator {
 const GENERATORS: Generator[] = [
   {
     id: 'base44',
-    name: 'Base44',
-    url: 'https://app.base44.com',
+    name: 'Puter',
+    url: 'https://builder.puter.com',
     blurb: 'Embedded builder. Paste the brief and get a working app.',
     tier: 'free',
     from: '#4D7CFE',
@@ -150,7 +150,7 @@ export const ConnectDialog: React.FC<ConnectDialogProps> = ({ open, onClose, pro
 
         <div className="flex items-center justify-between gap-2 border-t border-white/10 px-4 py-3">
           <p className="text-[9.5px] leading-relaxed text-white/35">
-            Free plan: Base44 and v0. Pro unlocks Bolt, Lovable and Figma import.
+            Free plan: Puter and v0. Pro unlocks Bolt, Lovable and Figma import.
           </p>
           <button
             type="button"
