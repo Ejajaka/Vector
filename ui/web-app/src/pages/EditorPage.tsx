@@ -4491,20 +4491,21 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                 </a>
               </div>
 
-              <div className="rounded-lg border border-white/10 overflow-hidden">
-                <div className="h-8 flex items-center gap-2 px-2.5 bg-[#383838] border-b border-white/10">
-                  <span className="w-2 h-2 rounded-full bg-[#FF7A59]" />
-                  <span className="w-2 h-2 rounded-full bg-[#FFC53D]" />
-                  <span className="w-2 h-2 rounded-full bg-[#22D3EE]" />
-                  <span className="ml-1 text-[9.5px] text-white/35">app.base44.com</span>
-                </div>
-                <iframe
-                  title="Base44"
-                  src={base44OpenUrl}
-                  className="w-full h-[420px] canvas-surface"
-                  sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals"
-                  allow="clipboard-read; clipboard-write"
-                />
+              <div className="rounded-lg border border-white/10 bg-[#2C2C2C] p-4">
+                <p className="text-[11px] font-semibold">Base44 opens in a new tab</p>
+                <p className="mt-1 text-[10.5px] leading-relaxed text-white/50">
+                  Base44's security policy blocks embedding, so its builder cannot load inside Vector.
+                  Paste the copied prompt in the tab that just opened.
+                </p>
+                <a
+                  href={base44OpenUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[11px] font-semibold text-white"
+                  style={{ background: '#0D99FF' }}
+                >
+                  Open Base44 <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
               <p className="text-[9.5px] text-white/30">If the panel stays blank, Base44 blocks embedding. Use "Open Base44" — the prompt is already copied.</p>
             </div>
