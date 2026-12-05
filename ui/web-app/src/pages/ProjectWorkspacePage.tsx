@@ -1595,14 +1595,40 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <a
-                  href={base44PageUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="v-btn v-btn-primary h-7 px-2.5 text-[9.5px]"
-                  onClick={() => void copyBase44Prompt()}
+                {!base44Visible && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      rememberBase44Scroll();
+                      setBase44Visible(true);
+                    }}
+                    className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
+                  >
+                    <Rocket className="h-3 w-3" /> Load builder
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setBase44Fullscreen((value) => !value)}
+                  className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
+                  title={base44Fullscreen ? 'Exit full screen' : 'Expand the Base44 builder'}
                 >
-                  <ExternalLink className="h-3 w-3" /> Copy prompt + open Base44
+                  {base44Fullscreen ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+                  {base44Fullscreen ? 'Exit full screen' : 'Full screen'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void keepBase44Session()}
+                  className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]"
+                  title="Let Base44 keep you signed in after you close this site"
+                >
+                  <ShieldCheck className="h-3 w-3" /> Keep signed in
+                </button>
+                <button type="button" onClick={reloadBase44} className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]">
+                  <RefreshCw className="h-3 w-3" /> Reload
+                </button>
+                <a href={base44PageUrl} target="_blank" rel="noreferrer" className="v-btn v-btn-ghost h-7 px-2 text-[9.5px]">
+                  <ExternalLink className="h-3 w-3" /> Open in new tab
                 </a>
               </div>
             </div>
@@ -1708,24 +1734,92 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[var(--v-line)] bg-[var(--v-surface-2)] p-5 text-center">
-                <Rocket className="mx-auto h-5 w-5 text-[#7C5CFF]" />
-                <p className="mt-2 text-[11px] font-semibold text-[var(--v-ink)]">Base44 does not allow embedding</p>
-                <p className="mt-1 text-[10px] leading-relaxed text-[var(--v-muted)]">
-                  Base44's security policy only permits app.base44.com to display it, so the builder cannot load inside Vector.
-                  Copy the prompt and open Base44 in a new tab.
-                </p>
-                <a
-                  href={base44PageUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => void copyBase44Prompt()}
-                  className="v-btn v-btn-primary mt-3 h-9 px-3 text-[11px]"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" /> Copy prompt + open Base44
-                </a>
+              <div
+                ref={base44FrameRef}
+                className={`relative flex flex-col overflow-hidden rounded-xl border border-[var(--v-line)] bg-[var(--v-surface-2)] ${
+                  base44Fullscreen ? 'h-full min-h-0 flex-1' : 'h-[440px] lg:h-[560px]'
+                }`}
+              >
+                {!base44Visible && (
+                  <div className="absolute inset-0 z-10 grid place-items-center bg-[var(--v-surface-2)] p-4">
+                    <div className="max-w-[260px] text-center">
+                      <Rocket className="mx-auto h-5 w-5 text-[#7C5CFF]" />
+                      <p className="mt-2 text-[10px] leading-relaxed text-[var(--v-muted)]">
+                        Base44 loads when you reach this section, so it can’t pull the page down while you work above.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          rememberBase44Scroll();
+                          setBase44Visible(true);
+                        }}
+                        className="v-btn v-btn-ghost mt-2 h-7 px-2.5 text-[9.5px]"
+                      >
+                        Load Base44
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {base44Visible && !base44Loaded && (
+                  <div className="absolute inset-0 z-10 grid place-items-center bg-[var(--v-surface-2)]">
+                    <div className="text-center">
+                      <Loader2 className="mx-auto h-5 w-5 animate-spin text-[#7C5CFF]" />
+                      <p className="mt-2 text-[10px] text-[var(--v-muted)]">Loading Base44…</p>
+                    </div>
+                  </div>
+                )}
+                {base44Visible && base44Loaded && base44Guard && (
+                  <div
+                    data-base44-guard-overlay
+                    className="absolute inset-0 z-10"
+                    onPointerDown={() => hideBase44Guard()}
+                  />
+                )}
+                {base44Visible && base44Loaded && base44Guard && (
+                  <div
+                    data-base44-guard
+                    aria-hidden="true"
+                    className="absolute z-20 flex items-center justify-center gap-1.5 rounded-xl border border-[var(--v-line)] bg-[var(--v-surface)] px-2.5 py-2 shadow-[0_24px_60px_-26px_rgba(0,0,0,0.9)]"
+                    style={{ left: '3%', top: '66%', width: 'min(178px, 21%)' }}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                    }}
+                  >
+                    <Sparkles className="h-3 w-3 shrink-0 text-[var(--v-violet)]" />
+                    <p className="text-[11px] font-semibold leading-tight text-[var(--v-ink)]">Login using</p>
+                    <span className="v-guide-arrow absolute -right-3.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-[#B9A8FF]/50 bg-[#1B1730]/95 text-[#C9BCFF] shadow-[0_8px_26px_rgba(124,92,255,.55)]">
+                      <ArrowRight className="h-4 w-4" strokeWidth={2.6} />
+                    </span>
+                  </div>
+                )}
+                {base44Visible && (
+                  <iframe
+                    key={`${base44Key}:${base44PageUrl}`}
+                    src={base44PageUrl}
+                    title="Base44 builder"
+                    loading="lazy"
+                    className="h-full w-full flex-1 border-0 bg-white"
+                    allow="clipboard-read; clipboard-write; storage-access"
+                    onLoad={handleBase44Load}
+                    onError={() => setBase44Loaded(true)}
+                  />
+                )}
+                {/* The frame is cross-origin, so the tour points at the field
+                    area with a transparent hotspot instead of reading its DOM. */}
+                <div
+                  data-guide="base44-email"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute rounded-lg"
+                  style={{ left: '14%', right: '14%', top: '64.4%', height: '6.7%' }}
+                />
               </div>
-          </div>
+            </div>
+            {!base44Fullscreen && (
+            <p className="px-3 pb-2 text-[8.5px] leading-relaxed text-[var(--v-faint)]">
+              Base44 keeps its own account. Embedded sessions can be cleared by browser privacy settings — press <b>Keep signed in</b> once, or use <b>Open in new tab</b>, which stays signed in.
+            </p>
+            )}
           </div>
         </section>
 
