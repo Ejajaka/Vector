@@ -1,5 +1,13 @@
-import type { CanvasPage } from '../data/canvas.ts';
+﻿import type { CanvasPage } from '../data/canvas.ts';
 import { isSupabaseConfigured, supabase } from './supabase/client.ts';
+
+/**
+ * The desktop shell runs on file://, where a relative /api/share has no host.
+ */
+const API_ORIGIN =
+  typeof window !== 'undefined' && /^https?:/i.test(window.location.origin)
+    ? window.location.origin
+    : 'https://www.vectorco.in';
 
 export interface SharedDoc {
   name: string;
@@ -81,7 +89,7 @@ export function decodeSharedCanvas(value: string | null): SharedDoc | null {
 export async function loadSharedDoc(room: string): Promise<SharedDoc | null> {
   if (!room) return null;
   try {
-    const url = new URL('/api/share', window.location.origin);
+    const url = new URL('/api/share', API_ORIGIN);
     url.searchParams.set('room', room);
     const projectId = room.startsWith('project_') ? room.slice('project_'.length) : '';
     if (projectId) url.searchParams.set('projectId', projectId);
@@ -141,7 +149,7 @@ export async function saveSharedDoc(
   // lost when a single request times out.
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      const response = await fetchWithTimeout('/api/share', {
+      const response = await fetchWithTimeout(`${API_ORIGIN}/api/share`, {
         method: 'POST',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
@@ -184,3 +192,4 @@ export function removedSince(
     deletedPages: Array.from(previousPages).filter((id) => !nextPages.has(id)),
   };
 }
+
