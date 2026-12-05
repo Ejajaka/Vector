@@ -335,6 +335,7 @@ export const Header: React.FC<HeaderProps> = ({
                   activeTab={activeTab}
                   onNavigate={setActiveTab}
                   onSignOut={() => setConfirmingLogout(true)}
+                  onRequestSignIn={onRequestSignIn}
                   onReplayTour={() => onReplayTour?.()}
                   unreadCount={0}
                 />

@@ -105,7 +105,7 @@ function buildMenu() {
         { label: 'Learn', click: () => sendNav('learn') },
         { label: 'Plans and pricing', click: () => sendNav('pricing') },
         { type: 'separator' },
-        { label: 'Vector website', click: () => shell.openExternal('https://vector.is-a.dev') },
+        { label: 'Vector website', click: () => shell.openExternal('https://www.vectorco.in') },
       ],
     },
   ];

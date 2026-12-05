@@ -112,7 +112,8 @@ function writeStored(key: string, value: unknown): void {
 }
 
 function AppShell() {
-  const { configured, loading, user, passwordRecovery } = useAuth();
+  const { configured, loading, user, passwordRecovery, guestMode, enterGuestMode } = useAuth();
+  const isDesktop = !!((window as unknown as { vectorDesktop?: { isDesktop?: boolean } }).vectorDesktop?.isDesktop);
   const { projects, currentProject, selectProject, createProject, loading: projectLoading } = useProject();
   const openPricing = useCallback(() => setPricingOpen(true), []);
   const navigate = useCallback((tab: ActiveTab) => {
@@ -332,10 +333,11 @@ function AppShell() {
   // The assistant reserves horizontal space instead of covering the page.
   const assistantInset = assistantOpen && wideViewport ? 420 : 0;
 
-  const publicMode = configured && !user;
+  const publicMode = configured && !user && !guestMode;
   // Without Supabase the app runs as a local workspace, which is a valid
-  // signed-in state — otherwise local users could never reach the dashboard.
-  const localWorkspace = !configured;
+  // signed-in state - otherwise local users could never reach the dashboard.
+  // The desktop shell also allows an explicit offline guest workspace.
+  const localWorkspace = !configured || guestMode;
   const signedIn = !!user || localWorkspace;
   // Marketing chrome is a property of the page, not of the session. Learn is
   // deliberately not in this list: it lives inside the workspace shell so the
@@ -363,6 +365,9 @@ function AppShell() {
       try {
         const saved = sessionStorage.getItem(tabSessionKey(user?.id));
         if (isKnownTab(saved)) next = saved;
+        // An offline desktop guest belongs in the workspace, not on the
+        // marketing page that is shown before sign-in.
+        if (guestMode && MARKETING_TABS.includes(next)) next = 'dashboard';
       } catch {
         // ignore storage failures
       }
@@ -370,7 +375,7 @@ function AppShell() {
     if (!signedIn && !PUBLIC_TABS.includes(next)) next = 'about';
     setActiveTab(next);
     setTabHydrated(true);
-  }, [user?.id, signedIn, openPricing]);
+  }, [user?.id, signedIn, guestMode, openPricing]);
 
   // Persist the active tab for refreshes during this page session.
   useEffect(() => {
@@ -692,7 +697,10 @@ function AppShell() {
     return <ResetPasswordPage />;
   }
 
+  const isFileProtocol =
+    typeof window !== 'undefined' && window.location.protocol === 'file:';
   const knownPath =
+    isFileProtocol ||
     typeof window === 'undefined' ||
     window.location.pathname === '/' ||
     window.location.pathname === '/index.html';
@@ -702,7 +710,10 @@ function AppShell() {
         <header className="mx-auto flex h-16 w-full max-w-[1200px] items-center px-4 sm:px-6 lg:px-8">
           <button
             type="button"
-            onClick={() => window.location.assign('/')}
+            onClick={() => {
+              if (isFileProtocol) window.location.reload();
+              else window.location.assign('/');
+            }}
             className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.02em]"
           >
             <Logo size={24} /> Vector
@@ -716,7 +727,14 @@ function AppShell() {
               The link may be old, or the address may have a typo. Everything in Vector lives in your workspace.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <button type="button" onClick={() => window.location.assign('/')} className="v-btn v-btn-primary h-9 px-4 text-[11.5px]">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isFileProtocol) window.location.reload();
+                  else window.location.assign('/');
+                }}
+                className="v-btn v-btn-primary h-9 px-4 text-[11.5px]"
+              >
                 Back to home
               </button>
               <a href="mailto:hobbyhive52@gmail.com" className="v-btn v-btn-ghost h-9 px-4 text-[11.5px]">
@@ -729,8 +747,17 @@ function AppShell() {
     );
   }
 
-  if (!user && showAuth) {
-    return <AuthPage initialMode={authMode} onBack={() => setShowAuth(false)} />;
+  // The desktop shell requires an account so the same workspace can be opened
+  // on the website. Offline users can still enter a local guest workspace.
+  const desktopAuthRequired = isDesktop && configured && !guestMode && !user;
+  if (!user && (showAuth || desktopAuthRequired)) {
+    return (
+      <AuthPage
+        initialMode={authMode}
+        onBack={showAuth ? () => setShowAuth(false) : undefined}
+        onContinueOffline={isDesktop && configured ? () => { enterGuestMode(); setActiveTab('dashboard'); setShowAuth(false); } : undefined}
+      />
+    );
   }
 
   const handleOpenAnalysis = (item: AnalysisResult) => {

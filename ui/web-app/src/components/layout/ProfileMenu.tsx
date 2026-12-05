@@ -5,6 +5,7 @@ import {
   Download,
   Laptop,
   Lightbulb,
+  LogIn,
   LogOut,
   Settings,
   ShieldCheck,
@@ -19,6 +20,7 @@ interface ProfileMenuProps {
   activeTab: ActiveTab;
   onNavigate: (tab: ActiveTab) => void;
   onSignOut: () => void;
+  onRequestSignIn?: () => void;
   onReplayTour: () => void;
   unreadCount: number;
 }
@@ -34,10 +36,11 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
   activeTab,
   onNavigate,
   onSignOut,
+  onRequestSignIn,
   onReplayTour,
   unreadCount,
 }) => {
-  const { user, localMode } = useAuth();
+  const { user, localMode, guestMode } = useAuth();
   const [open, setOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -166,7 +169,15 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
           <div className="h-px bg-[#E5E2D8] dark:bg-[#29383A] mx-2" />
 
           <div className="p-2">
-            <Row icon={LogOut} label="Log out" onClick={onSignOut} danger />
+            {guestMode && onRequestSignIn ? (
+              <Row
+                icon={LogIn}
+                label="Sign in to sync"
+                onClick={() => { setOpen(false); onRequestSignIn(); }}
+              />
+            ) : (
+              <Row icon={LogOut} label="Log out" onClick={onSignOut} danger />
+            )}
           </div>
 
           <div className="px-4 py-2.5 bg-[#FAFAF8] dark:bg-[#202A2B] border-t border-[#E5E2D8] dark:border-[#29383A]">
