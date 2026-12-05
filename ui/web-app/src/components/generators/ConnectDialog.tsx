@@ -72,24 +72,20 @@ export const ConnectDialog: React.FC<ConnectDialogProps> = ({ open, onClose, pro
 
   if (!open) return null;
 
-  const use = (generator: Generator) => {
+  const use = async (generator: Generator) => {
     if (generator.tier === 'pro' && !paid) {
       onRequireUpgrade();
       onClose();
       return;
     }
-    // Open synchronously: awaiting the clipboard first loses the user gesture
-    // and the browser then blocks the new tab.
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopiedId(generator.id);
+      window.setTimeout(() => setCopiedId(null), 1600);
+    } catch {
+      // Clipboard may be blocked; still open the tool.
+    }
     window.open(generator.url, '_blank', 'noopener,noreferrer');
-    void navigator.clipboard
-      .writeText(prompt)
-      .then(() => {
-        setCopiedId(generator.id);
-        window.setTimeout(() => setCopiedId(null), 1600);
-      })
-      .catch(() => {
-        // Clipboard may be blocked; the tool is already open.
-      });
   };
 
   return (
