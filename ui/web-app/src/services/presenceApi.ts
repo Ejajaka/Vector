@@ -1,4 +1,5 @@
 import type { Peer } from './collab.ts';
+import { apiUrl } from './apiOrigin.ts';
 import { fetchWithTimeout } from './sharedDocs.ts';
 
 export interface PresenceResult {
@@ -14,7 +15,7 @@ export interface PresenceResult {
 export async function pingPresence(room: string, peer: Peer): Promise<PresenceResult> {
   if (!room || !peer?.id) return { ok: false, peers: [] };
   try {
-    const response = await fetchWithTimeout('/api/presence', {
+    const response = await fetchWithTimeout(apiUrl('/api/presence'), {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

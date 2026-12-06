@@ -1,3 +1,4 @@
+import { apiUrl } from './apiOrigin.ts';
 import { isPaid, readEntitlements, setPlanState, type PlanCode } from './entitlements.ts';
 import { supabase } from './supabase/client.ts';
 
@@ -105,7 +106,7 @@ export async function cancelBillingSubscription(
   const token = data.session?.access_token;
   if (!token) throw new Error('Sign in again to cancel AutoPay.');
 
-  const response = await fetch('/api/razorpay/cancel', {
+  const response = await fetch(apiUrl('/api/razorpay/cancel'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ subscriptionId }),

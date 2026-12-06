@@ -1,18 +1,19 @@
-/**
+﻿/**
  * Collaboration session.
  *
  * Two transports, picked automatically:
  *
- *  • cloud — Supabase Realtime, when VITE_SUPABASE_URL / ANON_KEY are set.
+ *  â€¢ cloud â€” Supabase Realtime, when VITE_SUPABASE_URL / ANON_KEY are set.
  *    Everyone who opens the same share link edits together, from any device.
  *
- *  • local — BroadcastChannel, when Supabase is not configured.
+ *  â€¢ local â€” BroadcastChannel, when Supabase is not configured.
  *    Real-time across tabs and windows on this browser only.
  *
  * The editor does not care which is active: both speak the same message shape.
  */
 
 import type { CanvasPage } from '../data/canvas.ts';
+import { API_ORIGIN } from './apiOrigin.ts';
 import type { CanvasPatch } from './canvasMerge.ts';
 import { isSupabaseConfigured, supabase } from './supabase/client.ts';
 import { pingPresence } from './presenceApi.ts';
@@ -419,7 +420,8 @@ export function projectRoom(projectId: string): string {
 }
 
 export function shareLink(room: string): string {
-  const url = new URL(window.location.href);
+  const onWeb = /^https?:/i.test(window.location.origin);
+  const url = onWeb ? new URL(window.location.href) : new URL('/', API_ORIGIN);
   url.search = '';
   url.searchParams.set('room', room);
   return url.toString();
@@ -456,3 +458,4 @@ export function addInvite(email: string, role: 'edit' | 'view'): Invite[] {
   }
   return next;
 }
+

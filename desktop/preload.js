@@ -12,4 +12,11 @@ contextBridge.exposeInMainWorld('vectorDesktop', {
     ipcRenderer.on('vector:navigate', handler);
     return () => ipcRenderer.removeListener('vector:navigate', handler);
   },
+  // Supabase session backup. localStorage is still the primary store; this
+  // gives the desktop a second copy that survives renderer crashes/clears.
+  session: {
+    get: (key) => ipcRenderer.invoke('vector:session-get', key),
+    set: (key, value) => ipcRenderer.invoke('vector:session-set', key, value),
+    remove: (key) => ipcRenderer.invoke('vector:session-remove', key),
+  },
 });

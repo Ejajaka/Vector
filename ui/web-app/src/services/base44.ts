@@ -1,3 +1,5 @@
+import { API_ORIGIN } from './apiOrigin.ts';
+
 export interface Base44Config {
   token: string;
   organizationId?: string;
@@ -76,7 +78,7 @@ async function request(
 ): Promise<Record<string, unknown>> {
   const proxy = proxyEndpoint(config);
   if (proxy) {
-    const url = new URL(proxy, window.location.origin).toString();
+    const url = new URL(proxy, API_ORIGIN).toString();
     const separator = url.includes('?') ? '&' : '?';
     const proxied = path ? `${url}${separator}path=${encodeURIComponent(path)}` : url;
     const response = await fetch(proxied, {

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Razorpay subscriptions (server-created, signature-verified).
  *
  * The browser sends only the plan code and billing cycle. `/api/razorpay/subscribe`
@@ -7,6 +7,7 @@
  * verified against `/api/razorpay/verify` before the plan is activated.
  */
 
+import { API_ORIGIN, apiUrl } from './apiOrigin.ts';
 import { supabase } from './supabase/client.ts';
 
 export type CheckoutPlan = 'pro' | 'team' | 'business';
@@ -65,7 +66,7 @@ export async function startCheckout(options: CheckoutOptions): Promise<void> {
     error?: string;
   };
   try {
-    const response = await fetch('/api/razorpay/subscribe', {
+    const response = await fetch(apiUrl('/api/razorpay/subscribe'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -93,8 +94,8 @@ export async function startCheckout(options: CheckoutOptions): Promise<void> {
     key: order.keyId,
     subscription_id: order.subscriptionId,
     name: 'Vector',
-    description: `${options.planName} · ${options.billing}`,
-    image: `${window.location.origin}/favicon-512.png`,
+    description: `${options.planName} Â· ${options.billing}`,
+    image: `${API_ORIGIN}/favicon-512.png`,
     prefill: {
       name: options.name || '',
       email: options.email || '',
@@ -123,7 +124,7 @@ export async function startCheckout(options: CheckoutOptions): Promise<void> {
         return;
       }
       try {
-        const verified = await fetch('/api/razorpay/verify', {
+        const verified = await fetch(apiUrl('/api/razorpay/verify'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -148,8 +149,9 @@ export async function startCheckout(options: CheckoutOptions): Promise<void> {
   });
 
   checkout.on('payment.failed', () => {
-    options.onError?.('Payment failed. Nothing was charged — try another method.');
+    options.onError?.('Payment failed. Nothing was charged â€” try another method.');
   });
 
   checkout.open();
 }
+

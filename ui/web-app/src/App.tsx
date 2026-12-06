@@ -270,7 +270,11 @@ function AppShell() {
     openProjectWorkspace(project.id, project.name, project.description);
     const url = new URL(window.location.href);
     url.searchParams.delete('project');
-    window.history.replaceState({}, '', url.toString());
+    try {
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // file:// documents cannot rewrite their URL in some Chromium builds.
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projects, projectLoading]);
 

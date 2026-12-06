@@ -24,6 +24,7 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { useProject } from '../context/ProjectContext.tsx';
 import { useToast } from '../components/ui/Toast.tsx';
 import { daysLeftInTrash } from '../services/trashRetention.ts';
+import { API_ORIGIN } from '../services/apiOrigin.ts';
 import { SpotlightHost } from '../components/onboarding/SpotlightHost.tsx';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.tsx';
 import type { Project } from '../types/projects.ts';
@@ -169,7 +170,9 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
   };
 
   const share = async (project: Project) => {
-    const link = `${window.location.origin}${window.location.pathname}?project=${project.id}`;
+    const link = /^https?:/i.test(window.location.origin)
+      ? `${window.location.origin}${window.location.pathname}?project=${project.id}`
+      : `${API_ORIGIN}/?project=${project.id}`;
     try {
       await navigator.clipboard.writeText(link);
       toast('View link copied to clipboard', 'success');

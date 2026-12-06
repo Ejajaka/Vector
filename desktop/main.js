@@ -1,4 +1,4 @@
-﻿const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+﻿const { app, BrowserWindow, Menu, shell, dialog, ipcMain, safeStorage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -78,6 +78,68 @@ function resolveAppEntry() {
   ];
   return candidates.find((candidate) => fs.existsSync(candidate)) || null;
 }
+
+/**
+ * A Chromium profile can lose localStorage (crash, disk cleanup, a killed
+ * token refresh). Keep the Supabase session in the user data folder as well so
+ * the desktop stays signed in instead of silently dropping to the login page.
+ */
+function sessionFilePath() {
+  return path.join(app.getPath('userData'), 'auth-session.json');
+}
+
+function readSessionStore() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(sessionFilePath(), 'utf8'));
+    if (!parsed || typeof parsed !== 'object') return {};
+    if (parsed.encrypted && typeof parsed.data === 'string') {
+      if (!safeStorage.isEncryptionAvailable()) return {};
+      const plain = safeStorage.decryptString(Buffer.from(parsed.data, 'base64'));
+      const store = JSON.parse(plain);
+      return store && typeof store === 'object' ? store : {};
+    }
+    if (parsed.store && typeof parsed.store === 'object') return parsed.store;
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
+function writeSessionStore(store) {
+  try {
+    const file = sessionFilePath();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const payload = safeStorage.isEncryptionAvailable()
+      ? { encrypted: true, data: safeStorage.encryptString(JSON.stringify(store)).toString('base64') }
+      : { encrypted: false, store };
+    fs.writeFileSync(file, JSON.stringify(payload), { mode: 0o600 });
+  } catch {
+    // Sign-in must never fail because the backup file is unwritable.
+  }
+}
+
+ipcMain.handle('vector:session-get', (_event, key) => {
+  if (typeof key !== 'string' || key.length > 300) return null;
+  const store = readSessionStore();
+  return typeof store[key] === 'string' ? store[key] : null;
+});
+
+ipcMain.handle('vector:session-set', (_event, key, value) => {
+  if (typeof key !== 'string' || key.length > 300) return false;
+  if (typeof value !== 'string' || value.length > 200000) return false;
+  const store = readSessionStore();
+  store[key] = value;
+  writeSessionStore(store);
+  return true;
+});
+
+ipcMain.handle('vector:session-remove', (_event, key) => {
+  if (typeof key !== 'string' || key.length > 300) return false;
+  const store = readSessionStore();
+  delete store[key];
+  writeSessionStore(store);
+  return true;
+});
 
 function createWindow() {
   const win = new BrowserWindow({

@@ -1,13 +1,6 @@
 ﻿import type { CanvasPage } from '../data/canvas.ts';
+import { API_ORIGIN } from './apiOrigin.ts';
 import { isSupabaseConfigured, supabase } from './supabase/client.ts';
-
-/**
- * The desktop shell runs on file://, where a relative /api/share has no host.
- */
-const API_ORIGIN =
-  typeof window !== 'undefined' && /^https?:/i.test(window.location.origin)
-    ? window.location.origin
-    : 'https://www.vectorco.in';
 
 export interface SharedDoc {
   name: string;
