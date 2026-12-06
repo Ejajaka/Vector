@@ -2,6 +2,16 @@
 const path = require('node:path');
 const fs = require('node:fs');
 
+const APP_ICON = path.join(
+  __dirname,
+  'build',
+  process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+);
+
+if (process.platform === 'win32') {
+  app.setAppUserModelId('dev.vector.desktop');
+}
+
 const isDev = !app.isPackaged;
 const devUrl = process.env.VECTOR_DEV_URL || 'http://localhost:3000';
 
@@ -56,6 +66,7 @@ function handleWindowOpen({ url, frameName }) {
         minHeight: 560,
         autoHideMenuBar: true,
         backgroundColor: '#ffffff',
+        icon: APP_ICON,
         title: 'Sign in',
         webPreferences: {
           contextIsolation: true,
@@ -148,6 +159,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 700,
     backgroundColor: '#08090A',
+    icon: APP_ICON,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     show: false,
     webPreferences: {
