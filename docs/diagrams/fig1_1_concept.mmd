@@ -1,0 +1,13 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"18px","primaryColor":"#EEF2FF","primaryBorderColor":"#0B1B2B","primaryTextColor":"#111827","lineColor":"#374151"},"flowchart":{"wrappingWidth":600,"htmlLabels":true}}}%%
+flowchart LR
+  A["Unstructured input<br/>brief · PRD<br/>&nbsp;"] --> B["Requirement compiler<br/>segmentation · rules · offsets<br/>&nbsp;"]
+  B --> C["Traceable model<br/>requirements · evidence<br/>&nbsp;"]
+  C --> D["Prompt compiler<br/>components · attributes<br/>&nbsp;"]
+  D --> E["Design-ready output<br/>wireframe · prompt bundle<br/>&nbsp;"]
+  classDef input fill:#FFFFFF,stroke:#0B1B2B,stroke-width:1.5px,color:#111827
+  classDef nlp fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.5px,color:#111827
+  classDef out fill:#FFF7ED,stroke:#EA580C,stroke-width:1.5px,color:#111827
+  class A input
+  class B,D nlp
+  class C input
+  class E out

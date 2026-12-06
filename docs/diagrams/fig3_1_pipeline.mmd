@@ -1,0 +1,18 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"18px","primaryColor":"#EEF2FF","primaryBorderColor":"#0B1B2B","primaryTextColor":"#111827","lineColor":"#374151"}}}%%
+block-beta
+  columns 4
+  R["1 Read<br/>Split screens and spec lines"]
+  D["2 Detect<br/>Find component mentions"]
+  E["3 Extract<br/>Measure stated attributes"]
+  M["4 Merge<br/>De-duplicate and apply caps"]
+  A["5 Audit<br/>Ask only for missing attributes"]
+  S["6 Solve<br/>Lay out on the canonical skeleton"]
+  C["7 Score<br/>Risk from gaps and quality issues"]
+  R --> D
+  D --> E
+  E --> M
+  M --> A
+  A --> S
+  S --> C
+  classDef stage fill:#EEF2FF,stroke:#0B1B2B,stroke-width:1.4px,color:#111827
+  class R,D,E,M,A,S,C stage

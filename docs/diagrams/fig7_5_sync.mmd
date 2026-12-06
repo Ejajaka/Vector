@@ -1,0 +1,23 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"18px","primaryColor":"#EEF2FF","primaryBorderColor":"#0B1B2B","primaryTextColor":"#111827","lineColor":"#374151"}}}%%
+block-beta
+  columns 4
+  WEB["Web app<br/>React SPA<br/>vectorco.in"]
+  SB["Supabase<br/>Postgres + Auth<br/>Storage + Realtime"]
+  DESK["Desktop app<br/>Electron 33<br/>Windows"]
+  space
+  L["Library assets<br/>encrypted / private"]
+  P["Prompt state<br/>encrypted / private"]
+  F["Project files<br/>encrypted / private"]
+  C["Canvas rooms<br/>encrypted / private"]
+  WEB <--> SB
+  SB <--> DESK
+  SB --- L
+  L --- P
+  P --- F
+  F --- C
+  classDef app fill:#FFFFFF,stroke:#0B1B2B,stroke-width:1.4px,color:#111827
+  classDef cloud fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.4px,color:#111827
+  classDef state fill:#ECFEFF,stroke:#0891B2,stroke-width:1.3px,color:#111827
+  class WEB,DESK app
+  class SB cloud
+  class L,P,F,C state

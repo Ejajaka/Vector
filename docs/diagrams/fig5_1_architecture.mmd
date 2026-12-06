@@ -1,0 +1,31 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"18px","primaryColor":"#FFFFFF","primaryBorderColor":"#0B1B2B","primaryTextColor":"#111827","lineColor":"#374151","clusterBkg":"#F8FAFC","clusterBorder":"#CBD5E1"},"flowchart":{"wrappingWidth":360,"htmlLabels":true}}}%%
+flowchart TB
+  subgraph CL["CLIENT LAYER"]
+    direction LR
+    PUT["Puter builder<br/>Embedded app builder<br/>child-window sign-in"]
+    DESK["Electron 33 shell<br/>Windows desktop<br/>file-backed session"]
+    WEB["React 19 + TypeScript<br/>Vite · Tailwind<br/>canvas · prompt mode"]
+  end
+  subgraph NLP["NLP APPLICATION LAYER"]
+    direction LR
+    CLAR["Clarification engine<br/>prioritised questions<br/>suggestions · lexicon"]
+    LLM["LLM schema parser<br/>OpenAI-compatible<br/>validated JSON (optional)"]
+    BERT["BERT refiner<br/>DistilBERT ONNX<br/>span tagger (optional)"]
+    PRM["Prompt compiler<br/>components · attributes<br/>layout · risk"]
+    REQ["Requirement compiler<br/>PDF / DOCX ingestion<br/>sentence split · metadata"]
+  end
+  subgraph DATA["DATA AND PLATFORM LAYER"]
+    direction LR
+    RT["Realtime + API<br/>canvas rooms · share<br/>Puter proxy"]
+    ST["Supabase Storage<br/>requirement documents<br/>project files · library"]
+    AUTH["Supabase Auth<br/>email/password session<br/>RLS identity"]
+    PG["Supabase Postgres<br/>projects · requirements<br/>prompt state · memory"]
+  end
+  WEB -->|HTTPS / JSON| REQ
+  PRM -->|Supabase client / fetch| PG
+  classDef box fill:#FFFFFF,stroke:#0B1B2B,stroke-width:1.3px,color:#111827
+  classDef nlp fill:#FFF7ED,stroke:#EA580C,stroke-width:1.3px,color:#111827
+  classDef data fill:#ECFEFF,stroke:#0891B2,stroke-width:1.3px,color:#111827
+  class WEB,DESK,PUT box
+  class REQ,PRM,BERT,LLM,CLAR nlp
+  class PG,AUTH,ST,RT data
