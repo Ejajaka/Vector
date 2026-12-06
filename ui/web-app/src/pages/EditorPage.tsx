@@ -1409,7 +1409,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         size: file.size,
         dataUrl: src,
         source: 'canvas',
-      });
+      }, user?.id);
       const image = new Image();
       image.onload = () => {
         const ratio = image.width / image.height || 1.4;
@@ -1462,7 +1462,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         size: file.size,
         dataUrl: src,
         source: 'canvas',
-      });
+      }, user?.id);
       commit(items.map((item) => (item.id === selected.id ? { ...item, src, label: item.label || 'Image' } : item)));
     };
     reader.readAsDataURL(file);
@@ -1506,7 +1506,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         size: file.size,
         dataUrl: src,
         source: 'canvas',
-      });
+      }, user?.id);
       commit(
         items.map((entry) =>
           entry.id === targetId

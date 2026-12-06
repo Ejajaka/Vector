@@ -12,6 +12,7 @@ import {
 } from '../services/library.ts';
 import { useSearchAutocomplete } from '../hooks/useSearchAutocomplete.ts';
 import { SearchSuggestions } from '../components/ui/SearchSuggestions.tsx';
+import { useAuth } from '../context/AuthContext.tsx';
 
 const FILTERS: Array<{ id: 'all' | AssetKind; label: string }> = [
   { id: 'all', label: 'Everything' },
@@ -21,6 +22,9 @@ const FILTERS: Array<{ id: 'all' | AssetKind; label: string }> = [
 ];
 
 export const LibraryPage: React.FC = () => {
+  const { user } = useAuth();
+  const ownerId = user?.id || 'local';
+  const accountCreatedAt = user?.created_at || null;
   const [assets, setAssets] = useState<LibraryAsset[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | AssetKind>('all');
@@ -32,13 +36,14 @@ export const LibraryPage: React.FC = () => {
 
   const refresh = async () => {
     setLoading(true);
-    setAssets(await listAssets());
+    setAssets(await listAssets(ownerId, accountCreatedAt));
     setLoading(false);
   };
 
   useEffect(() => {
     void refresh();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerId, accountCreatedAt]);
 
   const upload = (files: File[]) => {
     files.forEach((file) => {
@@ -51,7 +56,7 @@ export const LibraryPage: React.FC = () => {
           size: file.size,
           dataUrl: String(reader.result || ''),
           source: 'upload',
-        });
+        }, ownerId);
         void refresh();
       };
       reader.readAsDataURL(file);
@@ -74,7 +79,7 @@ export const LibraryPage: React.FC = () => {
           <h1 className="v-display mt-1.5 text-[24px] text-[var(--v-ink)] sm:text-[28px]">Everything you have uploaded</h1>
           <p className="mt-1 max-w-xl text-[12.5px] text-[var(--v-muted)]">
             Images you drop on a canvas, files you attach, and imports are kept here so you can reuse them instead of
-            uploading again. Stored on this device.
+            uploading again. Stored on this device for your account.
           </p>
         </div>
         <div className="flex shrink-0 gap-1.5">
@@ -123,7 +128,7 @@ export const LibraryPage: React.FC = () => {
           <button
             type="button"
             onClick={async () => {
-              await clearLibrary();
+              await clearLibrary(ownerId, accountCreatedAt);
               void refresh();
             }}
             className="h-8 rounded-lg border border-[var(--v-line)] px-2.5 text-[10.5px] font-semibold text-[var(--v-coral)] hover:bg-[var(--v-surface-2)]"
@@ -188,7 +193,7 @@ export const LibraryPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={async () => {
-                      await deleteAsset(asset.id);
+                      await deleteAsset(asset.id, ownerId);
                       void refresh();
                     }}
                     className="grid h-6 w-6 place-items-center rounded-md bg-[var(--v-surface)]/90 text-[var(--v-coral)]"

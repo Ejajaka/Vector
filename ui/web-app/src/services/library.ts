@@ -5,9 +5,9 @@
  * reused across canvases. Stored in IndexedDB (not localStorage) because images
  * blow past the ~5 MB localStorage limit almost immediately.
  *
- * Privacy: this is a device-local store, keyed by nothing but the browser.
- * Moving it to a workspace library means pushing the same record to Supabase
- * Storage with a `workspace_id` prefix and RLS on the bucket.
+ * Privacy: the store is device-local, but every asset is tagged with the
+ * account that uploaded it. A new account on the same device must not inherit
+ * the previous account's images and files.
  */
 
 export type AssetKind = 'image' | 'file' | 'import';
@@ -21,6 +21,8 @@ export interface LibraryAsset {
   dataUrl: string;
   createdAt: string;
   source?: string;
+  /** Account that owns this asset. Older records may not have one yet. */
+  ownerId?: string;
 }
 
 const DB_NAME = 'vector_library';
@@ -79,9 +81,48 @@ function writeFallback(items: LibraryAsset[]): void {
   }
 }
 
-export async function addAsset(input: Omit<LibraryAsset, 'id' | 'createdAt'>): Promise<LibraryAsset> {
+/**
+ * Split the raw store into the current account's assets and the legacy records
+ * that can safely be claimed by this account.
+ *
+ * A legacy record (no ownerId) that predates the account cannot have been
+ * uploaded by it, so it is left unclaimed for the older account. This is what
+ * stops a newly created account from seeing the previous account's uploads.
+ */
+export function assetsForAccount(
+  all: LibraryAsset[],
+  ownerId: string,
+  userCreatedAt?: string | null,
+): { visible: LibraryAsset[]; claim: LibraryAsset[] } {
+  const accountCreated = userCreatedAt ? Date.parse(userCreatedAt) : 0;
+  const visible: LibraryAsset[] = [];
+  const claim: LibraryAsset[] = [];
+
+  for (const asset of all) {
+    if (asset.ownerId) {
+      if (asset.ownerId === ownerId) visible.push(asset);
+      continue;
+    }
+    const created = Date.parse(asset.createdAt || '');
+    if (accountCreated && Number.isFinite(created) && created < accountCreated) {
+      continue;
+    }
+    const next = { ...asset, ownerId };
+    visible.push(next);
+    claim.push(next);
+  }
+
+  visible.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  return { visible, claim };
+}
+
+export async function addAsset(
+  input: Omit<LibraryAsset, 'id' | 'createdAt' | 'ownerId'>,
+  ownerId?: string | null,
+): Promise<LibraryAsset> {
   const asset: LibraryAsset = {
     ...input,
+    ownerId: ownerId || 'local',
     id: `asset_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
     createdAt: new Date().toISOString(),
   };
@@ -94,28 +135,76 @@ export async function addAsset(input: Omit<LibraryAsset, 'id' | 'createdAt'>): P
   return asset;
 }
 
-export async function listAssets(): Promise<LibraryAsset[]> {
+export async function listAssets(
+  ownerId?: string | null,
+  userCreatedAt?: string | null,
+): Promise<LibraryAsset[]> {
+  const owner = ownerId || 'local';
+  let all: LibraryAsset[] = [];
+  let usedFallback = false;
+
   try {
-    const all = await tx<LibraryAsset[]>('readonly', (store) => store.getAll());
-    return (all || []).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    all = (await tx<LibraryAsset[]>('readonly', (store) => store.getAll())) || [];
   } catch {
-    return readFallback();
+    all = readFallback();
+    usedFallback = true;
   }
+
+  const { visible, claim } = assetsForAccount(all, owner, userCreatedAt);
+
+  if (claim.length) {
+    if (usedFallback) {
+      const byId = new Map(all.map((asset) => [asset.id, asset]));
+      claim.forEach((asset) => byId.set(asset.id, asset));
+      writeFallback([...byId.values()]);
+    } else {
+      for (const asset of claim) {
+        try {
+          await tx('readwrite', (store) => store.put(asset));
+        } catch {
+          // Adoption is best effort; the asset still renders this session.
+        }
+      }
+    }
+  }
+
+  return visible;
 }
 
-export async function deleteAsset(id: string): Promise<void> {
+export async function deleteAsset(id: string, ownerId?: string | null): Promise<void> {
+  const owner = ownerId || 'local';
   try {
+    const all = (await tx<LibraryAsset[]>('readonly', (store) => store.getAll())) || [];
+    const target = all.find((asset) => asset.id === id);
+    if (target?.ownerId && target.ownerId !== owner) return;
     await tx('readwrite', (store) => store.delete(id));
   } catch {
-    writeFallback(readFallback().filter((asset) => asset.id !== id));
+    const all = readFallback();
+    const target = all.find((asset) => asset.id === id);
+    if (target?.ownerId && target.ownerId !== owner) return;
+    writeFallback(all.filter((asset) => asset.id !== id));
   }
 }
 
-export async function clearLibrary(): Promise<void> {
+export async function clearLibrary(
+  ownerId?: string | null,
+  userCreatedAt?: string | null,
+): Promise<void> {
+  const owner = ownerId || 'local';
+  const accountCreated = userCreatedAt ? Date.parse(userCreatedAt) : 0;
+  const mine = (asset: LibraryAsset) => {
+    if (asset.ownerId) return asset.ownerId === owner;
+    const created = Date.parse(asset.createdAt || '');
+    return !accountCreated || !Number.isFinite(created) || created >= accountCreated;
+  };
+
   try {
-    await tx('readwrite', (store) => store.clear());
+    const all = (await tx<LibraryAsset[]>('readonly', (store) => store.getAll())) || [];
+    for (const asset of all) {
+      if (mine(asset)) await tx('readwrite', (store) => store.delete(asset.id));
+    }
   } catch {
-    writeFallback([]);
+    writeFallback(readFallback().filter((asset) => !mine(asset)));
   }
 }
 
