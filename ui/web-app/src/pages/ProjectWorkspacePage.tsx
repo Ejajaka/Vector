@@ -1080,7 +1080,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   /**
    * Embedded Puter is a third-party frame, so Chromium can isolate its
    * cookies and storage from the first-party session. The Storage Access API
-   * lets this site ask for unpartitioned access for app.base44.com after a
+   * lets this site ask for unpartitioned access for builder.puter.com after a
    * click; the frame is then reloaded so Puter can reuse its session.
    */
   const keepBase44Session = async () => {

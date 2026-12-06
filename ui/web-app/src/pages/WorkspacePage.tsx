@@ -177,7 +177,7 @@ export const WorkspacePage: React.FC = () => {
     if (!currentProject || localMode) return;
     const value = draftUrl.trim();
     if (value && !isPublishedUrl(value)) {
-      toast('Enter the published app URL from Puter, for example https://your-app.base44.app.', 'error');
+      toast('Enter the published app URL from Puter, for example https://your-app.puter.site.', 'error');
       return;
     }
     try {
@@ -379,7 +379,7 @@ export const WorkspacePage: React.FC = () => {
             ) : (
               <>
                 <div className="p-3 border-b border-[#E5E2D8] bg-[#FFFFFF] flex flex-col sm:flex-row gap-2">
-                  <input value={draftUrl} onChange={(event) => setDraftUrl(event.target.value)} placeholder="https://your-app.base44.app" className="flex-1 px-3 py-2 rounded-lg border border-[#E5E2D8] bg-[#FAFAF8] text-xs text-[#283638] focus:bg-white focus:outline-none focus:border-[#49686C]" />
+                  <input value={draftUrl} onChange={(event) => setDraftUrl(event.target.value)} placeholder="https://your-app.puter.site" className="flex-1 px-3 py-2 rounded-lg border border-[#E5E2D8] bg-[#FAFAF8] text-xs text-[#283638] focus:bg-white focus:outline-none focus:border-[#49686C]" />
                   <button type="button" onClick={() => void pastePreviewUrl()} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E2D8] bg-white text-xs font-semibold text-[#49686C] hover:bg-[#F6F4EC]">
                     <Clipboard className="w-3.5 h-3.5" />
                     Paste URL
