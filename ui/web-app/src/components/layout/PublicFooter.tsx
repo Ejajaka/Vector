@@ -38,6 +38,7 @@ const COLUMNS: Array<{ title: string; links: Array<{ label: string; tab: ActiveT
 
 export const PublicFooter: React.FC<PublicFooterProps> = ({ activeTab, onNavigate }) => {
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const isDesktop = !!((window as unknown as { vectorDesktop?: { isDesktop?: boolean } }).vectorDesktop?.isDesktop);
   const go = (tab: ActiveTab) => {
     onNavigate(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -61,13 +62,15 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ activeTab, onNavigat
             >
               <Mail className="h-3 w-3" /> hobbyhive52@gmail.com
             </a>
-            <button
-              type="button"
-              onClick={() => setDownloadOpen(true)}
-              className="mt-2 flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--v-muted)] transition-colors hover:text-[var(--v-ink)]"
-            >
-              <Download className="h-3 w-3" /> Download for Windows
-            </button>
+            {!isDesktop && (
+              <button
+                type="button"
+                onClick={() => setDownloadOpen(true)}
+                className="mt-2 flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--v-muted)] transition-colors hover:text-[var(--v-ink)]"
+              >
+                <Download className="h-3 w-3" /> Download for Windows
+              </button>
+            )}
           </div>
 
           {COLUMNS.map((column) => (
@@ -116,7 +119,9 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ activeTab, onNavigat
           </div>
         </div>
       </div>
-      <WindowsDownloadDialog open={downloadOpen} onClose={() => setDownloadOpen(false)} />
+      {!isDesktop && (
+        <WindowsDownloadDialog open={downloadOpen} onClose={() => setDownloadOpen(false)} />
+      )}
     </footer>
   );
 };

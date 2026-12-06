@@ -71,6 +71,13 @@ import {
   saveBase44PageUrl,
 } from '../services/base44.ts';
 import { loadProjectMemory } from '../services/projectMemory.ts';
+import { loadProjectPromptState } from '../services/projectPromptState.ts';
+import {
+  addProjectFilesCloud,
+  removeProjectFileCloud,
+  syncProjectFiles,
+} from '../services/projectFiles.ts';
+import type { ProjectFile } from '../types/projectFiles.ts';
 import { MEMORY_KEYS } from '../services/generation/memory.ts';
 import { analyzeRequirements } from '../services/requirements/intelligence.ts';
 import { generateAcceptanceCriteria } from '../services/requirements/acceptance.ts';
@@ -118,6 +125,7 @@ interface PromptDraft {
   submitted?: string;
   answers?: Record<string, string>;
   confirmed?: Record<string, boolean>;
+  updatedAt?: string;
 }
 
 interface RevisedPrompt {
@@ -137,14 +145,6 @@ interface PromptVersion {
   pages: number;
   elements: number;
   risk?: number;
-}
-
-interface ProjectFile {
-  id: string;
-  name: string;
-  type: string;
-  size: number;
-  dataUrl: string;
 }
 
 interface Artifact {
@@ -499,6 +499,76 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     return () => window.removeEventListener('focus', onFocus);
   }, [loadProject]);
 
+  // The prompt draft and revised prompt live in project_memory so a project
+  // opened on another device shows the same Prompt mode and Analysis prompt.
+  useEffect(() => {
+    let cancelled = false;
+    void loadProjectPromptState(project.id).then(({ draft, revised }) => {
+      if (cancelled) return;
+      if (draft?.updatedAt) {
+        const local = readJson<PromptDraft & { updatedAt?: string }>(
+          `vector_project_prompt_${project.id}`,
+        );
+        const cloudTime = Date.parse(draft.updatedAt) || 0;
+        const localTime = local?.updatedAt ? Date.parse(local.updatedAt) : 0;
+        if (!local || cloudTime > localTime) {
+          try {
+            localStorage.setItem(`vector_project_prompt_${project.id}`, JSON.stringify(draft));
+          } catch {
+            // ignore quota errors
+          }
+          setDraft(draft);
+        }
+      }
+      if (revised?.updatedAt) {
+        const local = readJson<RevisedPrompt>(`vector_project_revised_prompt_${project.id}`);
+        const cloudTime = Date.parse(revised.updatedAt) || 0;
+        const localTime = local?.updatedAt ? Date.parse(local.updatedAt) : 0;
+        if (!local || cloudTime > localTime) {
+          try {
+            localStorage.setItem(
+              `vector_project_revised_prompt_${project.id}`,
+              JSON.stringify(revised),
+            );
+          } catch {
+            // ignore quota errors
+          }
+          setRevised({
+            prompt: revised.prompt,
+            updatedAt: revised.updatedAt,
+            risk: revised.risk ?? 0,
+            elements: revised.elements ?? 0,
+            pages: revised.pages ?? 0,
+          });
+        }
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id]);
+
+  // Project-folder files follow the project too: upload local attachments once,
+  // then pull anything added from another device. This runs on project open;
+  // file adds/removes write the cloud copy explicitly so they cannot race a
+  // focus-triggered refresh.
+  useEffect(() => {
+    let cancelled = false;
+    const local = readJson<ProjectFile[]>(`vector_project_files_${project.id}`) || [];
+    void syncProjectFiles(project.id, local).then((merged) => {
+      if (cancelled) return;
+      setFiles(merged);
+      try {
+        localStorage.setItem(`vector_project_files_${project.id}`, JSON.stringify(merged));
+      } catch {
+        // ignore quota errors
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id]);
+
   // A collaborator may have edited while the holder was away. Pull the shared
   // room so the project folder reflects their latest canvas.
   useEffect(() => {
@@ -848,12 +918,13 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     list.forEach((file) => {
       const reader = new FileReader();
       reader.onload = () => {
-        const entry = {
+        const entry: ProjectFile = {
           id: `f_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           name: file.name,
           type: file.type || 'application/octet-stream',
           size: file.size,
           dataUrl: String(reader.result || ''),
+          pendingUpload: true,
         };
         setFiles((previous) => {
           const next = [...previous, entry];
@@ -862,6 +933,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           } catch {
             // ignore
           }
+          void addProjectFilesCloud(project.id, [entry]);
           return next;
         });
       };
@@ -877,6 +949,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     } catch {
       // ignore
     }
+    void removeProjectFileCloud(project.id, id);
   };
 
   const copyShare = async () => {

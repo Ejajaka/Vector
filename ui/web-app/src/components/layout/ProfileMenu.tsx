@@ -13,6 +13,7 @@ import {
 import type { ActiveTab } from '../../types/analysis.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { planFor, readEntitlements } from '../../services/entitlements.ts';
+import { WINDOWS_INSTALLER_VERSION } from '../../data/downloads.ts';
 import { WindowsDownloadDialog } from '../downloads/WindowsDownloadDialog.tsx';
 
 interface ProfileMenuProps {
@@ -38,6 +39,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
   unreadCount,
 }) => {
   const { user, localMode } = useAuth();
+  const isDesktop = !!((window as unknown as { vectorDesktop?: { isDesktop?: boolean } }).vectorDesktop?.isDesktop);
   const [open, setOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -160,7 +162,9 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
             <Row icon={CircleHelp} label="Help and feedback" onClick={() => go('learn')} />
             <Row icon={ShieldCheck} label="Privacy" onClick={() => go('privacy')} />
             <Row icon={Settings} label="Settings" onClick={() => go('settings')} />
-            <Row icon={Download} label="Download for Windows" onClick={() => { setOpen(false); setDownloadOpen(true); }} />
+            {!isDesktop && (
+              <Row icon={Download} label="Download for Windows" onClick={() => { setOpen(false); setDownloadOpen(true); }} />
+            )}
           </div>
 
           <div className="h-px bg-[#E5E2D8] dark:bg-[#29383A] mx-2" />
@@ -171,7 +175,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
 
           <div className="px-4 py-2.5 bg-[#FAFAF8] dark:bg-[#202A2B] border-t border-[#E5E2D8] dark:border-[#29383A]">
             <p className="text-[10px] text-[#737A72] dark:text-[#8E9A93] flex items-center gap-1.5">
-              <Laptop className="w-3 h-3" /> Vector v2.0 · {plan.name} plan
+              <Laptop className="w-3 h-3" /> Vector v{WINDOWS_INSTALLER_VERSION} · {plan.name} plan
             </p>
           </div>
         </div>

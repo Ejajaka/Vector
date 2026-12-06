@@ -79,7 +79,7 @@ export const LibraryPage: React.FC = () => {
           <h1 className="v-display mt-1.5 text-[24px] text-[var(--v-ink)] sm:text-[28px]">Everything you have uploaded</h1>
           <p className="mt-1 max-w-xl text-[12.5px] text-[var(--v-muted)]">
             Images you drop on a canvas, files you attach, and imports are kept here so you can reuse them instead of
-            uploading again. Stored on this device for your account.
+            uploading again. Synced to your account across web and desktop.
           </p>
         </div>
         <div className="flex shrink-0 gap-1.5">

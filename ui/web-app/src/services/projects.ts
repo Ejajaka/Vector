@@ -3,6 +3,7 @@ import { isTrashExpired } from './trashRetention.ts';
 import { notificationService } from './notifications.ts';
 import { supabase } from './supabase/client.ts';
 import { recordProjectCreated } from './entitlements.ts';
+import { LIBRARY_PROJECT_MARKER } from './projectMarkers.ts';
 
 const LOCAL_KEY = 'vector_projects_v1';
 const CACHE_PREFIX = 'vector_projects_cache_v1_';
@@ -81,7 +82,9 @@ export const projectService = {
             .select('id, owner_id, name, description, status, created_at, updated_at')
             .order('updated_at', { ascending: false });
           if (error) throw new Error(error.message);
-          list = (data || []).map((row) => fromRow(row as ProjectRow));
+          list = (data || [])
+            .map((row) => fromRow(row as ProjectRow))
+            .filter((project) => project.description !== LIBRARY_PROJECT_MARKER);
           writeCache(userId, list);
         } catch (error) {
           const cached = readCache(userId);

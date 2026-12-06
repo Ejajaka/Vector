@@ -28,6 +28,11 @@ import { parsePromptWithModel, type ModelParseResult } from '../services/semanti
 import { transcribeSpeech } from '../services/localStt.ts';
 import { SideBySideBuild } from '../components/generators/SideBySideBuild.tsx';
 import { WireframePreview } from '../components/editor/WireframePreview.tsx';
+import {
+  loadProjectPromptState,
+  saveProjectPromptDraft,
+  saveProjectRevisedPrompt,
+} from '../services/projectPromptState.ts';
 import type { CanvasItem, CanvasItemType, CanvasPage } from '../data/canvas.ts';
 import { TYPE_TO_VARIANT } from '../data/styles.ts';
 
@@ -153,6 +158,7 @@ interface PromptDraft {
   answers: Record<string, string>;
   confirmed: Record<string, boolean>;
   activeId: string;
+  updatedAt?: string;
 }
 
 function readPromptDraft(projectId?: string): PromptDraft {
@@ -175,6 +181,7 @@ function readPromptDraft(projectId?: string): PromptDraft {
       confirmed:
         parsed.confirmed && typeof parsed.confirmed === 'object' ? parsed.confirmed : {},
       activeId: typeof parsed.activeId === 'string' ? parsed.activeId : 'screen_1',
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : undefined,
     };
   } catch {
     return fallback;
@@ -304,6 +311,42 @@ export const PromptModePage: React.FC<Props> = ({
   const mediaChunksRef = useRef<Blob[]>([]);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const localStopTimerRef = useRef<number | null>(null);
+  const [cloudReady, setCloudReady] = useState(!projectId);
+  const cloudDraftTimerRef = useRef<number | null>(null);
+  const cloudRevisedTimerRef = useRef<number | null>(null);
+  const hadRevisedRef = useRef(false);
+
+  // Pull the project's prompt state from the account's cloud copy before the
+  // local save effects start writing, so desktop and web open the same draft.
+  useEffect(() => {
+    if (!projectId) {
+      setCloudReady(true);
+      return;
+    }
+    let cancelled = false;
+    setCloudReady(false);
+    void loadProjectPromptState(projectId)
+      .then(({ draft }) => {
+        if (cancelled) return;
+        const local = readPromptDraft(projectId);
+        const cloudTime = draft?.updatedAt ? Date.parse(draft.updatedAt) : 0;
+        const localTime = local.updatedAt ? Date.parse(local.updatedAt) : 0;
+        if (draft && cloudTime > localTime) {
+          setText(draft.text || '');
+          setSubmitted(draft.submitted || '');
+          setAnswers(draft.answers || {});
+          setConfirmed(draft.confirmed || {});
+          setActiveId(draft.activeId || 'screen_1');
+        }
+          setCloudReady(true);
+      })
+      .catch(() => {
+          setCloudReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
 
   const stopVoice = () => {
     shouldListenRef.current = false;
@@ -550,19 +593,28 @@ export const PromptModePage: React.FC<Props> = ({
   );
 
   useEffect(() => {
-    if (!projectId) return;
+    if (!projectId || !cloudReady) return;
     const timer = window.setTimeout(() => {
+      const payload: PromptDraft = {
+        text,
+        submitted,
+        answers,
+        confirmed,
+        activeId,
+        updatedAt: new Date().toISOString(),
+      };
       try {
-        localStorage.setItem(
-          `vector_project_prompt_${projectId}`,
-          JSON.stringify({ text, submitted, answers, confirmed, activeId })
-        );
+        localStorage.setItem(`vector_project_prompt_${projectId}`, JSON.stringify(payload));
       } catch {
         // ignore quota/private-mode errors
       }
+      if (cloudDraftTimerRef.current) window.clearTimeout(cloudDraftTimerRef.current);
+      cloudDraftTimerRef.current = window.setTimeout(() => {
+        void saveProjectPromptDraft(projectId, payload);
+      }, 900);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [projectId, text, submitted, answers, confirmed, activeId]);
+  }, [projectId, cloudReady, text, submitted, answers, confirmed, activeId]);
 
   const deterministicScreens = useMemo(
     () => compilePromptScreens(submitted, lexicon),
@@ -735,27 +787,28 @@ export const PromptModePage: React.FC<Props> = ({
   // Keep the exact revised prompt in the project folder so the studio can use
   // it as an Analysis prompt version without copying or recompiling.
   useEffect(() => {
-    if (!projectId) return;
+    if (!projectId || !cloudReady) return;
     const key = `vector_project_revised_prompt_${projectId}`;
+    const payload = {
+      prompt: submitted.trim() && revisedPrompt.trim() ? revisedPrompt : '',
+      updatedAt: new Date().toISOString(),
+      risk,
+      elements: elements.length,
+      pages: screens.length,
+    };
     try {
-      if (!submitted.trim() || !revisedPrompt.trim()) {
-        localStorage.removeItem(key);
-        return;
-      }
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          prompt: revisedPrompt,
-          updatedAt: new Date().toISOString(),
-          risk,
-          elements: elements.length,
-          pages: screens.length,
-        })
-      );
+      if (!payload.prompt) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(payload));
     } catch {
       // storage is best effort
     }
-  }, [projectId, submitted, revisedPrompt, risk, elements.length, screens.length]);
+    if (!payload.prompt && !hadRevisedRef.current) return;
+    hadRevisedRef.current = !!payload.prompt;
+    if (cloudRevisedTimerRef.current) window.clearTimeout(cloudRevisedTimerRef.current);
+    cloudRevisedTimerRef.current = window.setTimeout(() => {
+      void saveProjectRevisedPrompt(projectId, payload);
+    }, 900);
+  }, [projectId, cloudReady, submitted, revisedPrompt, risk, elements.length, screens.length]);
 
   const suggestions = useMemo(() => {
     if (!submitted.trim()) return [];
@@ -1711,3 +1764,5 @@ export const PromptModePage: React.FC<Props> = ({
     </div>
   );
 };
+
+

@@ -14,6 +14,7 @@ interface PublicHeaderProps {
 export const PublicHeader: React.FC<PublicHeaderProps> = ({ onRequestSignIn, onOpenApp, onHome }) => {
   const [scrolled, setScrolled] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const isDesktop = !!((window as unknown as { vectorDesktop?: { isDesktop?: boolean } }).vectorDesktop?.isDesktop);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -45,13 +46,15 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ onRequestSignIn, onO
         </button>
 
         <div className="ml-auto flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setDownloadOpen(true)}
-            className="hidden h-8 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-medium text-[var(--v-muted)] transition-colors hover:text-[var(--v-ink)] md:inline-flex"
-          >
-            <Download className="h-3.5 w-3.5" /> Windows
-          </button>
+          {!isDesktop && (
+            <button
+              type="button"
+              onClick={() => setDownloadOpen(true)}
+              className="hidden h-8 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-medium text-[var(--v-muted)] transition-colors hover:text-[var(--v-ink)] md:inline-flex"
+            >
+              <Download className="h-3.5 w-3.5" /> Windows
+            </button>
+          )}
           {onOpenApp ? (
             <button
               type="button"
@@ -80,7 +83,9 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ onRequestSignIn, onO
           )}
         </div>
       </div>
-      <WindowsDownloadDialog open={downloadOpen} onClose={() => setDownloadOpen(false)} />
+      {!isDesktop && (
+        <WindowsDownloadDialog open={downloadOpen} onClose={() => setDownloadOpen(false)} />
+      )}
     </header>
   );
 };

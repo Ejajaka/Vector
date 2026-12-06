@@ -24,6 +24,9 @@ export const WindowsDownloadDialog: React.FC<WindowsDownloadDialogProps> = ({ op
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
+  // The desktop app already is the Windows app; never offer to install itself.
+  const isDesktop = !!((window as unknown as { vectorDesktop?: { isDesktop?: boolean } }).vectorDesktop?.isDesktop);
+  if (isDesktop) return null;
   if (!open) return null;
 
   return (
