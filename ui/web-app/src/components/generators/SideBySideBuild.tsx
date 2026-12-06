@@ -9,9 +9,6 @@ interface SideBySideBuildProps {
 
 const TOOLS = [
   { id: 'base44', name: 'Puter', url: 'https://builder.puter.com', hint: 'Puter embedded app builder' },
-  { id: 'v0', name: 'v0', url: 'https://v0.app', hint: 'React + Tailwind components' },
-  { id: 'bolt', name: 'Bolt', url: 'https://bolt.new', hint: 'Full-stack apps in the browser' },
-  { id: 'lovable', name: 'Lovable', url: 'https://lovable.dev', hint: 'Prompt to deployed app' },
 ] as const;
 
 /** The prompt and an external builder in one split workspace. */

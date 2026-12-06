@@ -35,7 +35,7 @@ export const SPOTLIGHTS: SpotlightDef[] = [
     id: 'editor-prompt',
     page: 'editor',
     title: 'The prompt writes itself',
-    body: 'Every move, resize and colour change is described in the prompt on the right. Copy it into Puter, Bolt or Lovable when you are done.',
+    body: 'Every move, resize and colour change is described in the prompt on the right. Copy it into Puter when you are done.',
     art: 'prompt',
     anchor: '[data-spot="editor-prompt"]',
   },

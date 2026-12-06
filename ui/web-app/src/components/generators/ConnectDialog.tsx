@@ -30,33 +30,6 @@ const GENERATORS: Generator[] = [
     to: '#22D3EE',
   },
   {
-    id: 'v0',
-    name: 'v0 by Vercel',
-    url: 'https://v0.app',
-    blurb: 'Best for React + Tailwind component output.',
-    tier: 'free',
-    from: '#0B0E14',
-    to: '#4D7CFE',
-  },
-  {
-    id: 'bolt',
-    name: 'Bolt',
-    url: 'https://bolt.new',
-    blurb: 'Full-stack in the browser, broad framework support.',
-    tier: 'pro',
-    from: '#FFC53D',
-    to: '#FF7A59',
-  },
-  {
-    id: 'lovable',
-    name: 'Lovable',
-    url: 'https://lovable.dev',
-    blurb: 'Prompt to deployed app with a hosted database.',
-    tier: 'pro',
-    from: '#FF5C8A',
-    to: '#7C5CFF',
-  },
-  {
     id: 'figma',
     name: 'Figma',
     url: 'https://figma.com',
@@ -150,7 +123,7 @@ export const ConnectDialog: React.FC<ConnectDialogProps> = ({ open, onClose, pro
 
         <div className="flex items-center justify-between gap-2 border-t border-white/10 px-4 py-3">
           <p className="text-[9.5px] leading-relaxed text-white/35">
-            Free plan: Puter and v0. Pro unlocks Bolt, Lovable and Figma import.
+            Puter is available on every plan. Figma import is available on Pro.
           </p>
           <button
             type="button"

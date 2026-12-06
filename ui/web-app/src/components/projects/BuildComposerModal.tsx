@@ -139,7 +139,7 @@ export const BuildComposerModal: React.FC<BuildComposerModalProps> = ({
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-[var(--v-line)] px-5 py-3">
-          <p className="text-[9.5px] text-[var(--v-faint)]">Next: choose Puter, v0, Bolt or Lovable.</p>
+          <p className="text-[9.5px] text-[var(--v-faint)]">Next: continue in Puter.</p>
           <button
             type="button"
             onClick={() => onConnect(finalPrompt)}

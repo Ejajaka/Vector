@@ -20,7 +20,6 @@ import {
   Frame,
   Github,
   Globe,
-  Heart,
   Image as ImageIcon,
   Italic,
   Layers,
@@ -51,7 +50,6 @@ import {
   Underline,
   Undo2,
   Upload,
-  Zap,
   X,
 } from 'lucide-react';
 import {
@@ -163,9 +161,6 @@ const APPS: Array<{
 }> = [
   { id: 'base44', name: 'Puter', description: 'Generate and publish the interface', icon: Rocket },
   { id: 'figma', name: 'Figma', description: 'Import a Figma JSON export', icon: Frame },
-  { id: 'v0', name: 'v0', description: 'Generate UI from a prompt', icon: Sparkles, url: 'https://v0.dev' },
-  { id: 'bolt', name: 'Bolt', description: 'Full-stack app builder', icon: Zap, url: 'https://bolt.new' },
-  { id: 'lovable', name: 'Lovable', description: 'Prompt-to-app builder', icon: Heart, url: 'https://lovable.dev' },
   { id: 'framer', name: 'Framer', description: 'Design and publish sites', icon: Frame, url: 'https://framer.com' },
   { id: 'webflow', name: 'Webflow', description: 'Visual web builder', icon: Globe, url: 'https://webflow.com' },
   { id: 'github', name: 'GitHub', description: 'Push the prompt bundle', icon: Github, url: 'https://github.com' },
