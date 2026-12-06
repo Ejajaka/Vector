@@ -47,10 +47,3 @@ npm run dist       # -> desktop/release/Vector-Setup-<version>.exe
 The installer bundles the current `ui/web-app/dist`; rebuild the web app first when
 shipping UI changes.
 
-## Tests
-
-```bash
-cd ui/web-app
-npm run lint
-npm test
-```
