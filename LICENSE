@@ -5,9 +5,11 @@ Copyright (c) 2026 Vector. All rights reserved.
 1. Ownership and Intellectual Property
 
 Vector was founded and developed by:
+
 - Roshna George — https://github.com/RoshnaGeorge
 - Sanjeev Vakalapudi — https://github.com/Ejajaka
 - Gandrala Venkata Satya Sreepada — https://github.com/satyasreepada1101
+
 All intellectual property rights in the original materials of this repository are reserved by Vector and its respective copyright holders.
 
 This includes, but is not limited to, source code, algorithms, software architecture, machine learning models, datasets, documentation, research materials, user interface designs, graphics, branding, logos, and other original project assets.
@@ -17,6 +19,7 @@ This includes, but is not limited to, source code, algorithms, software architec
 This software is proprietary and is not released under an open-source license.
 
 Except as permitted by applicable law, GitHub's Terms of Service, or prior explicit written permission from the copyright holders, no individual, organization, or entity is permitted to:
+
 - Copy, reproduce, modify, adapt, or distribute the software or its contents.
 - Create or distribute derivative works based on the software.
 - Use the source code or project assets for commercial, personal, educational, or research purposes.
@@ -25,6 +28,7 @@ Except as permitted by applicable law, GitHub's Terms of Service, or prior expli
 - Use protected project materials to train or develop artificial intelligence or machine learning systems.
 - Remove, alter, or misrepresent copyright notices or ownership information.
 - Present or submit any part of the project as their own original work.
+
 3. Public Repository Access
 
 Public access to this repository is provided for transparency, demonstration, and inspection.
