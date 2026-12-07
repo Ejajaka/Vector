@@ -47,3 +47,32 @@ npm run dist       # -> desktop/release/Vector-Setup-<version>.exe
 The installer bundles the current `ui/web-app/dist`; rebuild the web app first when
 shipping UI changes.
 
+## Founders & Developers
+
+Vector is founded and developed by:
+
+| Name | GitHub |
+| --- | --- |
+| Roshna George | [@RoshnaGeorge](https://github.com/RoshnaGeorge) |
+| Sanjeev Vakalapudi | [@Ejajaka](https://github.com/Ejajaka) |
+| Gandrala Venkata Satya Sreepada | [@satyasreepada1101](https://github.com/satyasreepada1101) |
+
+## License
+
+Copyright © 2026 Vector. All rights reserved.
+
+Vector is proprietary software and is not released under an open-source license.
+
+Unauthorized copying, modification, redistribution, deployment, commercial exploitation, or academic misrepresentation of protected project materials is prohibited, except as permitted by applicable law or the applicable license terms.
+
+Public access to this repository does not grant additional permission to reuse its contents.
+
+For further information, refer to the [LICENSE](LICENSE) file.
+
+## Contact & Support
+
+- Website: [www.vectorco.in](https://www.vectorco.in)
+- Support & Licensing: <hobbyhive52@gmail.com>
+
+© 2026 Vector. All rights reserved.
+
